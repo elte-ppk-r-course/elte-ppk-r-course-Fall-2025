@@ -1,11 +1,19 @@
 ---
 title: "Assignment 3: Model comparison"
-author: "Marton Kovacs"
+author: "Dorottya Csala"
 output: html_document
 editor_options: 
   chunk_output_type: console
 ---
-
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(ggplot2)
+library(readxl)
+library(car)
+library(broom)
+library(parameters)
+```
 In this lab assignment you are going to work with (simulated) data related to perioperative pain and its psychological and hormonal predictors. In the assignment you will assess the added benefit of including some psychological and hormonal predictors to the already established demographic predictors of pain.
 
 In this assignment you will set up a hierarchical regression model to predict postoperative pain after wisdom tooth surgery. 
@@ -59,7 +67,8 @@ In your discussion of the findings, briefly interpret the results of the above a
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
 ```{r}
-
+df <- read_excel("assignment_3_dataset.xlsx")
+print(df)
 ```
 
 ## Data and model diagnostics 
@@ -69,7 +78,46 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+str(df) #Get the structure of variables
 
+df %>% 
+  summarise(across(everything(), ~ sum(is.na(.)))) #There are no missing values
+
+df %>%                                            #Summary statistics for numeric variables
+  reframe(across(where(is.numeric), ~ c(
+    mean = mean(.x, na.rm = TRUE),
+    sd = sd(.x, na.rm = TRUE),
+    min = min(.x, na.rm = TRUE),
+    max = max(.x, na.rm = TRUE),
+    median = median(.x, na.rm = TRUE)
+  )))
+
+ggplot(df, aes(age)) + geom_histogram() #Checking for distribution and outliers
+ggplot(df, aes(sex)) + geom_bar() #There is answer "woman" instead of "female"
+ggplot(df, aes(STAI_trait)) + geom_histogram() 
+ggplot(df, aes(pain_cat)) + geom_histogram()  
+ggplot(df, aes(mindfulness)) + geom_histogram() 
+ggplot(df, aes(cortisol_serum)) + geom_histogram() 
+ggplot(df, aes(cortisol_saliva)) + geom_histogram() 
+
+#Checking the relationship between variables: negative correlation between age and pain
+ggplot(df, aes(x = age, y = pain)) +                         
+  geom_smooth(method = "lm", se = FALSE, color = "red")
+ggplot(df, aes(x = sex, y = pain, fill = sex)) +
+  geom_boxplot() + ylim(0, 20)
+
+df %>%                                           #Group statistics --> I need to recode the sex variable
+  group_by(sex) %>%
+  summarise(
+    mean_pain = mean(pain, na.rm = TRUE),
+    sd_pain = sd(pain, na.rm = TRUE),
+    n = n()
+  )
+
+numeric_var <- df %>% select(where(is.numeric))
+
+cor_matrix <- cor(numeric_var, use="pairwise.complete.obs")     #Correlation --> highly correlated variables are cortisol_serum and cortisol_saliva
+cor_matrix
 ```
 
 #### Correct coding errors
@@ -77,7 +125,13 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+df_corrected <- df %>% 
+  mutate(sex= dplyr::recode(sex, "woman" = "female")) %>%
+  mutate(sex= factor(sex))
 
+ggplot(df_corrected, aes(sex)) + geom_bar()
+df_corrected$sex <- as.numeric(df_corrected$sex) - 1
+str(df_corrected)
 ```
 
 ### Model diagnostics
@@ -86,7 +140,9 @@ If you find values in the dataset during the EDA, that are not correct based on 
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
 ```{r}
+complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + cortisol_saliva, data= df_corrected)
 
+head(complex_model)
 ```
 
 #### Checking for influential outliers
@@ -94,7 +150,20 @@ In order to test the more complex model for outliers and to test the assumptions
 Check for outlier values in the model.
 
 ```{r}
+outliers <- df_corrected %>%
+  mutate(cooksd=cooks.distance(complex_model),
+         influential=cooksd > (4/nrow(df_corrected))) 
+  
+glimpse(outliers)
 
+outliers_shown <- outliers %>%
+  filter(influential== TRUE & cooksd > (4/nrow(df_corrected)))
+
+glimpse(outliers_shown)
+
+plot(complex_model, which= 4)   # Cook's distance
+
+# The value of Cook's distance is too high; pain has a value of 50 even though it should range from 0 to 10
 ```
 
 #### Checking assumptions
@@ -102,19 +171,32 @@ Check for outlier values in the model.
 Check the normality assumption.
 
 ```{r}
+residuals <- residuals(complex_model)
 
+residuals
+
+qqnorm(residuals)
+qqline(residuals, col= "red")
+
+plot(complex_model, which= 2)   # Normality of residuals
+
+# It does not show normality because of ID_142, who has the pain value of 50.
 ```
 
 Check the linearity assumption.
 
 ```{r}
+plot(complex_model, which= 1)   # Linearity and homoscedasticity
 
+# Linearity is not met because of ID_142
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
+plot(complex_model, which= 3) # Homoscedasticity check
 
+# Homoscedasticity is not met because of ID_142
 ```
 
 Check the multicollinearity assumption.
@@ -126,7 +208,7 @@ https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
 ```{r}
-
+vif(complex_model) #Too big VIF for cortisol values
 ```
 
 ### Making decision based on model diagnostics
@@ -134,13 +216,37 @@ http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
+#I will only keep the variable cortisol_serum, because it is stated that cortisol_serum is more correlated with pain compared to cortisol_salive and both cortisol values have high VIF values indicating multicollinearity. Besides, I will exclude ID_142 because it has an outlier value (pain value of 50).
 
+modified_df <- df %>%
+  filter(ID != "ID_142") %>%
+  select(-cortisol_saliva) %>%
+  mutate(sex= dplyr::recode(sex, "woman"="female")) %>%
+  mutate(sex=factor(sex), 
+         sex_numeric = ifelse(sex == "male", 1, 0))
+
+print(modified_df)
+
+modified_complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data= modified_df)
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
+modified_outliers <- modified_df %>%
+  mutate(cooksd=cooks.distance(modified_complex_model),
+         influential=cooksd > (4/nrow(modified_df))) 
+  
+glimpse(modified_outliers)
 
+modified_outliers_shown <- modified_outliers %>%
+  filter(influential== TRUE & cooksd > (4/nrow(modified_df)))
+
+glimpse(modified_outliers_shown)
+
+plot(modified_complex_model, which= 4)    # Cook's distance
+
+# There is no influential outliers
 ```
 
 #### Checking assumptions of the updated model
@@ -148,25 +254,36 @@ If based on the assumption tests you decide to drop a predictor variable you sho
 Normality assumption
 
 ```{r}
+modified_residuals <- residuals(modified_complex_model)
 
+residuals
+
+qqnorm(modified_residuals)
+qqline(modified_residuals, col= "red")
+
+plot(modified_complex_model, which= 2)   # Normality of residuals
+
+# The new model meets the assumption of normality.
 ```
 
 Linearity assumption
 
 ```{r}
-
+plot(modified_complex_model, which= 1)    # Linearity and homoscedasticity
+# The new model meets the assumption of linearity.
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
-
+plot(modified_complex_model, which= 3)    # Homoscedasticity check
+# The new model meets the assumption of homoscedasticity.
 ```
 
 Multicollinearity assumption
 
 ```{r}
-
+vif(modified_complex_model)   # All values are good
 ```
 
 ## Model comparison
@@ -174,18 +291,70 @@ Multicollinearity assumption
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
+simple_model <- lm(pain ~ age + sex, data= modified_df)
 
+head(simple_model)
+summary(simple_model) #Reporting model test staistics
+tidy(simple_model, conf.int= TRUE) #Unstandardized regression coefficients and Cl
+model_parameters(simple_model, standardize = "refit") #Standardized regression coefficients and Cl
+
+# A multiple regression was conducted to examine whether age and sex predicted pain. The overall model was not significant, F(2, 157) = 1.25, p = 0.29, and explained very little variance in pain (adjusted R² = 0.003). Examination of the regression coefficients showed that neither age (B = -0.084, 95% CI [-0.204, 0.036], β = -0.11, p = 0.169) nor sex (B = -0.437, 95% CI [-1.65, 0.774], β = -0.06, p = 0.477) significantly predicted pain. The intercept was significant (B = 8.83, 95% CI [3.88, 13.8], p < 0.001). Overall, these results indicate that in this sample, age and sex were not significant predictors of pain.
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
+modified_complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data= modified_df)
 
+summary(modified_complex_model)
+tidy(modified_complex_model, conf.int = TRUE)
+model_parameters(modified_complex_model, standardize= "refit")
+
+ # Every variable is numeric, so I can write the regression equation
+modified_df <- modified_df %>%                  
+  mutate(
+    pain = as.numeric(pain),
+    STAI_trait = as.numeric(STAI_trait),
+    pain_cat = as.numeric(pain_cat),
+    mindfulness = as.numeric(mindfulness),
+    cortisol_serum = as.numeric(cortisol_serum)
+  )
+
+y <- -0.10 +
+     (-0.012) * modified_df$pain +
+      0.20 * modified_df$sex_numeric +
+     (-0.04) * modified_df$STAI_trait +
+      0.27 * modified_df$pain_cat +
+     (-0.09) * modified_df$mindfulness +
+      0.35 * modified_df$cortisol_serum
+
+# A multiple regression was conducted to examine whether age, sex, STAI trait, pain catastrophizing, mindfulness, and cortisol serum levels predicted pain. The overall model was significant, F(6, 152) = 13.77, p < 0.001, and explained approximately 33% of the variance in pain (adjusted R² = 0.327). Examination of the regression coefficients indicated that pain catastrophizing (B = 0.085, 95% CI [0.029, 0.141], β = 0.27, p = 0.003) and cortisol serum levels (B = 0.535, 95% CI [0.291, 0.780], β = 0.35, p < 0.001) were significant positive predictors of pain. None of the other predictors, including age, sex, STAI trait, or mindfulness, reached statistical significance. The intercept was not significant (B = 1.978, p = 0.246).
 ```
 
 Compare the two models.
 
 ```{r}
+anova(simple_model, modified_complex_model)
 
+summary(simple_model)$r.squared            #Checking R2
+summary(modified_complex_model)$r.squared
+
+deltaR2_12 <- summary(modified_complex_model)$r.squared - summary(simple_model)$r.squared   #Checking the change in R2
+deltaR2_12
+
+AIC(simple_model, modified_complex_model)      #Checking AIC values
+
+summary(simple_model)$adj.r.squared                 #Checking adjusted R2
+summary(modified_complex_model)$adj.r.squared
+
+n <- length(resid(modified_complex_model))   
+rss0 <- sum(resid(simple_model)^2)
+rss1 <- sum(resid(modified_complex_model)^2)
+d <- df.residual(simple_model) - df.residual(modified_complex_model)
+
+LRstat <- n * (log(rss0) - log(rss1))
+pvalue_LR <- pchisq(LRstat, df = d, lower.tail = FALSE)
+
+LRstat; pvalue_LR
 ```
-
+A comparison was conducted between a simpler model including only age and sex and a more complex model including age, sex, STAI trait, pain catastrophizing, mindfulness, and cortisol serum levels in predicting pain. The simpler model explained only a small portion of the variance in pain (R² = 0.088, adjusted R² = 0.076), whereas the more complex model explained substantially more variance (R² = 0.352, adjusted R² = 0.327). Model comparison using the likelihood ratio test confirmed that the complex model was a significantly better fit than the simpler model, LR = 54.40, p < 0.001. This was further supported by the ANOVA F test, F(4, 152) = 15.50, p < 0.001. Information criteria also favored the complex model: the Akaike Information Criterion (AIC) was 577.50 for the simpler model and 531.10 for the complex model, indicating a better fit for the latter despite the additional predictors. The complex model, which included psychological and biological predictors, explained a substantially larger proportion of pain variability in the sample
