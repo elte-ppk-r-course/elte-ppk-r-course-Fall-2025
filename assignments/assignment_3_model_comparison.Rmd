@@ -54,12 +54,28 @@ In your discussion of the findings, briefly interpret the results of the above a
 
 # Solution
 
+```{r Setup, include=FALSE}
+library(readxl)
+library(tidyverse)
+library(lmtest)     
+library(ggplot2)
+library(gridExtra) 
+library(car)
+library(effectsize)
+```
+
+
 ## Read the data
 
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
-```{r}
+```{r Adat}
 
+# Adatok beolvasása
+df <- read_excel("data/assignment_3_dataset.xlsx")
+
+# Adatok áttekintés (gyors): 
+glimpse(df)
 ```
 
 ## Data and model diagnostics 
@@ -68,16 +84,60 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
-```{r}
+```{r Adatok áttekintése}
 
+# Leíró statisztikák minden numerikus változóra
+df %>%
+  select(where(is.numeric)) %>%
+  summary()
+
+# Hiányzó értékek ellenőrzése változónként
+colSums(is.na(df))
+
+# Eloszlások vizsgálata hisztogramokkal
+df %>%
+  select(pain, age, STAI_trait, pain_cat, mindfulness,
+         cortisol_serum, cortisol_saliva) %>%
+  gather(variable, value) %>%
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  facet_wrap(~ variable, scales = "free") +
+  theme_minimal() +
+  labs(title = "A főbb változók eloszlásai")
+
+# Numerikus változók korrelációs mátrixa
+df %>%
+  select(where(is.numeric)) %>%
+  cor(use = "pairwise.complete.obs") %>%
+  round(2)
 ```
 
 #### Correct coding errors
 
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
-```{r}
+```{r Hibás értékek javítása}
 
+# Hibás értékek és kódolási hibák javítása
+# 1) Hibás értékek eltávolítása
+
+df_clean <- df %>%
+  filter(
+    pain <= 10,               # 50 → eltávolítva
+    mindfulness <= 6)          # 6.22 → eltávolítva
+
+# 2) Sex változó faktor konverziója
+df_clean <- df %>%
+  filter(pain <= 10,
+         mindfulness <= 6) %>%
+  mutate(
+    sex = factor(sex, levels = c("female", "male"))) %>%
+  filter(!is.na(sex))     # NA eltávolítása
+
+# Ellenőrzések
+summary(df_clean$sex)
+summary(df_clean$pain)
+summary(df_clean$mindfulness)
 ```
 
 ### Model diagnostics
@@ -85,36 +145,133 @@ If you find values in the dataset during the EDA, that are not correct based on 
 
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
-```{r}
+```{r Komplex modell}
 
+# Komplex modell felépítése
+model_complex <- lm(
+  pain ~ age + sex + STAI_trait + pain_cat + mindfulness +
+    cortisol_serum + cortisol_saliva,
+  data = df_clean)
+
+# Modell összegzés
+summary(model_complex)
 ```
 
 #### Checking for influential outliers
 
 Check for outlier values in the model.
 
-```{r}
+```{r Modell ellenőrzése - Cook's distance}
 
+# Cook's distance értékek kiszámítása
+cook <- cooks.distance(model_complex)
+
+# Ajánlott cutoff érték: 4 / n
+cutoff <- 4 / nrow(df_clean)
+
+# Cook's distance ábra
+plot(cook, pch = 20,
+     main = "Cook’s distance for the complex model",
+     ylab = "Cook distance")
+abline(h = cutoff, col = "red", lty = 2)
+
+# Outlierek listázása
+which(cook > cutoff)
 ```
 
 #### Checking assumptions
 
 Check the normality assumption.
 
-```{r}
+```{r Modell ellenőrzése - Normalitás}
 
+# Reziduálisok 
+res <- residuals(model_complex)
+
+# QQ-plot
+qqnorm(res)
+qqline(res, col = "red", lwd = 2)
+
+# Hisztogram
+hist(res, breaks = 20, main = "Residuals histogram", xlab = "Residuals")
+
+# Shapiro–Wilk normalitás teszt
+shapiro.test(res)
 ```
 
 Check the linearity assumption.
 
-```{r}
+```{r Modell ellenőrzése - Linearitás}
 
+# Model ábrák (4 panel)
+par(mfrow = c(2, 2))
+plot(model_complex)
+par(mfrow = c(1, 1))
+
+# Részletes Residual vs Fitted plot
+residuals_df <- data.frame(
+  fitted = fitted(model_complex),
+  residuals = residuals(model_complex),
+  std_residuals = rstandard(model_complex))
+
+p1 <- ggplot(residuals_df, aes(x = fitted, y = residuals)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, col = "red", linetype = "dashed") +
+  geom_smooth(method = "loess", se = TRUE, col = "blue") +
+  labs(title = "Residuals vs Fitted Values",
+       subtitle = NULL,
+       x = "Fitted values",
+       y = "Residuals") +
+  theme_minimal()
+
+print(p1)
+
+# Component + Residual Plots (minden prediktorhoz)
+crPlots(model_complex, main = "Component + Residual Plots")
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
-```{r}
+```{r Modell ellenőrzése - Homoszkedaszticitás}
 
+# Scale-Location plot (sqrt of standardized residuals)
+p2 <- ggplot(residuals_df, aes(x = fitted, y = sqrt(abs(std_residuals)))) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "loess", se = TRUE, col = "red") +
+  labs(title = "Scale-Location Plot",
+       subtitle = NULL,
+       x = "Fitted values",
+       y = "√|Standardized residuals|") +
+  theme_minimal()
+
+print(p2)
+
+# Statisztikai tesztek
+
+# Breusch-Pagan teszt
+bp_test <- bptest(model_complex)
+print(bp_test)
+
+
+# Non-constant Variance Test (car csomag)
+ncv_test <- ncvTest(model_complex)
+print(ncv_test)
+
+# Residuals vs predictor változók (minden prediktorhoz külön)
+predictors <- c("age", "STAI_trait", "pain_cat", "mindfulness", 
+                "cortisol_serum", "cortisol_saliva")
+
+par(mfrow = c(3, 3))
+for(pred in predictors) {
+  if(pred %in% names(df_clean)) {
+    plot(df_clean[[pred]], residuals(model_complex),
+         main = paste("Residuals vs", pred),
+         xlab = pred,
+         ylab = "Residuals")
+    abline(h = 0, col = "red", lty = 2)
+  }
+}
+par(mfrow = c(1, 1))
 ```
 
 Check the multicollinearity assumption.
@@ -125,67 +282,220 @@ Some info about VIF:
 https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
-```{r}
+```{r Modell ellenőrzése - VIF}
 
+# Multikollinearitás ellenőrzése
+vif_values <- vif(model_complex)
+vif_values
 ```
 
 ### Making decision based on model diagnostics
 
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
-```{r}
+```{r Új komplex modell}
 
+# Új komplex modell - a cortisol_saliva prediktor eltávolítva a magas VIF miatt
+# Szakmai szempontból a Serum Cortisol megtartása indokoltabb - pontosabb mérés vérből
+
+model_complex_updated <- lm(
+  pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum,
+  data = df_clean)
+
+# Az új modell összefoglalása
+summary(model_complex_updated)
 ```
 
 #### Checking outliers of the updated model
 
-```{r}
+```{r Új modell ellenőrzése - Cook's distance}
+# Cook's distance cutoff (egyszerű és standard verzió)
+cutoff_updated <- 4 / nrow(df_clean)
 
+# outlierek ellenőrzése
+which(cook_updated > cutoff_updated)
+
+# plot
+plot(cook_updated, pch = 16,
+     main = "Cook's distance for the updated model",
+     ylab = "Cook's distance", xlab = "Index")
+abline(h = cutoff_updated, col = "red", lty = 2)
 ```
 
 #### Checking assumptions of the updated model
 
 Normality assumption
 
-```{r}
+```{r Új modell ellenőrzése - Normalitás}
+# Reziduálisok
+res_updated <- residuals(model_complex_updated)
 
+# Q-Q plot
+qqnorm(res_updated, main = "Normal Q-Q Plot (updated model)")
+qqline(res_updated, col = "red")
+
+# Hisztogram
+hist(res_updated,
+     breaks = 20,
+     col = "lightgray",
+     main = "Residuals histogram (updated model)",
+     xlab = "Residuals")
+
+# Shapiro-Wilk normality test
+shapiro.test(res_updated)
 ```
 
 Linearity assumption
 
-```{r}
+```{r Új modell ellenőrzése - Linearitás}
 
+# Model ábrák (4 panel)
+par(mfrow = c(2, 2))
+plot(model_complex_updated)
+par(mfrow = c(1, 1))
+
+# Részletes Residual vs Fitted plot
+residuals_df <- data.frame(
+  fitted = fitted(model_complex_updated),
+  residuals = residuals(model_complex_updated),
+  std_residuals = rstandard(model_complex_updated))
+
+p1 <- ggplot(residuals_df, aes(x = fitted, y = residuals)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, col = "red", linetype = "dashed") +
+  geom_smooth(method = "loess", se = TRUE, col = "blue") +
+  labs(title = "Residuals vs Fitted Values - Updated Model",
+       subtitle = NULL,
+       x = "Fitted values",
+       y = "Residuals") +
+  theme_minimal()
+
+print(p1)
+
+# Component + Residual Plots (minden prediktorhoz)
+crPlots(model_complex_updated, main = "Component + Residual Plots - Updated Model")
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
-```{r}
+```{r Új modell ellenőrzése - Homoszkedaszticitás}
 
+# Scale-Location plot (sqrt of standardized residuals)
+p2 <- ggplot(residuals_df, aes(x = fitted, y = sqrt(abs(std_residuals)))) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "loess", se = TRUE, col = "red") +
+  labs(title = "Scale-Location Plot - Updated Model",
+       subtitle = NULL,
+       x = "Fitted values",
+       y = "√|Standardized residuals|") +
+  theme_minimal()
+
+print(p2)
+
+# Statisztikai tesztek
+
+# Breusch-Pagan teszt
+bp_test <- bptest(model_complex_updated)
+print(bp_test)
+
+# Non-constant Variance Test
+ncv_test <- ncvTest(model_complex_updated)
+print(ncv_test)
+
+# Residuals vs predictor változók (minden prediktorhoz külön)
+predictors <- c("age", "STAI_trait", "pain_cat", "mindfulness", 
+                "cortisol_serum")  # cortisol_saliva eltávolítva
+
+par(mfrow = c(3, 2))  # 3x2-es elrendezés mivel 5 prediktor + 1 üres hely
+for(pred in predictors) {
+  if(pred %in% names(df_clean)) {
+    plot(df_clean[[pred]], residuals(model_complex_updated),
+         main = paste("Residuals vs", pred),
+         xlab = pred,
+         ylab = "Residuals")
+    abline(h = 0, col = "red", lty = 2)
+  }
+}
+par(mfrow = c(1, 1))
 ```
 
 Multicollinearity assumption
 
-```{r}
+```{r Új modell ellenőrzése - VIF}
 
+# Multikollinearitás ellenőrzése (model_complex_updated)
+vif_values2 <- vif(model_complex_updated)
+vif_values2
 ```
 
 ## Model comparison
 
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
-```{r}
+```{r Egyszerű modell}
 
+# Egyszerű modell (age + sex)
+model_simple <- lm(
+  pain ~ age + sex,
+  data = df_clean)
+
+summary(model_simple)
+
+# Riporthoz
+# 95% CI – unstandardized coefficients
+confint(model_simple)
+
+confint(model_simple)
+
+# Standardized Betas (CI-vel)
+standardize_parameters(model_simple)
 ```
+
+### Az egyszerű modell értelemzése
+Az egyszerű lineáris regressziós modell azt vizsgálta, hogy az életkor és a nem milyen mértékben magyarázzák a posztoperatív fájdalom alakulását. A modell a fájdalomszint varianciájának kicsi (mindössze 6%), de statisztikailag szignifikáns részét magyarázta (adjusted R² = 0.061, F(2,154) = 6.04, p = .003). Az eredmények alapján az életkor szignifikáns, negatív kapcsolatot mutatott a fájdalommal (b = –0.082, p < .001), tehát az idősebb résztvevők jellemzően alacsonyabb fájdalomszintről számoltak be. Ezzel szemben a nem nem bizonyult szignifikáns prediktornak (b = 0.12, p = .61), vagyis a férfiak és nők között nem mutatkozott érdemi különbség a fájdalom tekintetében. A standardizált regressziós együtthatók is alátámasztották ezeket a megállapításokat. Az életkor esetében a standardizált hatás (β = –0.27, 95% CI [–0.42, –0.12]) közepes erősségű, egyértelmű negatív kapcsolatot jelzett, míg a nemhez tartozó standardizált hatás (β = 0.08, 95% CI [–0.23, 0.39]) konfidenciaintervalluma átfedte a nullát, ami megerősíti, hogy ez a változó nem járult hozzá érdemben a fájdalomszint magyarázatához.
+Egyszerű modell regressziós egyenlete: pain=8.20533−0.08175⋅age+0.12⋅sex
+
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
-```{r}
+```{r Komplex modell - végleges}
 
+# Riporthoz
+summary(model_complex_updated)
+confint(model_complex_updated)
+standardize_parameters(model_complex_updated)
 ```
+
+### A komplex modell értelemzése
+A komplex lineáris regressziós modell azt vizsgálta, hogy az életkor, a nem, a vonásszorongás, a fájdalom-katasztrofizálás, a mindfulness és a szérumkortizol milyen mértékben jósolják be a posztoperatív fájdalmat. A modell az adatok varianciájának 30%-át magyaráztra (adjusted R² = 0.304, F(6,150) = 12.37, p < .001). A prediktorok közül a fájdalom-katasztrofizálás szignifikáns pozitív kapcsolatot mutatott a fájdalommal (b = 0.083, p = .004), vagyis azok a személyek, akik magasabb szintű katasztrofizálást jeleztek, nagyobb posztoperatív fájdalomról számoltak be. Emellett a szérumkortizol is jelentős pozitív prediktornak bizonyult (b = 0.543, p < .001), ami azt jelzi, hogy a magasabb kortizolszint magasabb fájdalomértékekkel járt együtt. Ezzel szemben az életkor, a nem, a vonásszorongás és a mindfulness nem mutatott szignifikáns bejosló hatást a fájdalom megélése tekintetében, miután a modell a többi változó hatását is kontrollálta (valamennyi p > .14). A standardizált regressziós együtthatók megerősítették ezeket az eredményeket. A fájdalom-katasztrofizálás (β = 0.26, 95% CI [0.08, 0.43]) és a szérumkortizol (β = 0.36, 95% CI [0.19, 0.52]) kis-közepes erősségű pozitív hatással bírtak, míg a többi prediktor konfidenciaintervalluma átfedte a nullát, ami alátámasztja, hogy ezek nem nyújtottak szignifikáns, egyedi magyarázóerőt a fájdalom tekintetében. Összességében a komplex modell azt mutatja, hogy a pszichológiai tényezők közül elsősorban a fájdalom-katasztrofizálás, a biológiai változók közül pedig a szérumkortizol tekinthető megbízható előrejelzőnek a posztoperatív fájdalom szempontjából, míg az életkor, a nem, a szorongás és a mindfulness nem bizonyultak jelentős prediktoroknak ebben a mintában.
+Komplex modell regressziós egyenlete: pain=1.94631−0.03394⋅age+0.31539⋅sex−0.01325⋅STAI_trait+0.08333⋅pain_cat−0.13647⋅mindfulness+0.54326⋅cortisol_serum
 
 Compare the two models.
 
-```{r}
+```{r Modellek összehasolítása}
 
+# 1) AIC mindkét modellre
+AIC_simple <- AIC(model_simple)
+AIC_complex <- AIC(model_complex_updated)
+
+AIC_simple
+AIC_complex
+
+# 2) Likelihood-ratio teszt a két modell között
+anova(model_simple, model_complex_updated)
+
+# 3) R-négyzetek és ΔR²
+R2_simple <- summary(model_simple)$adj.r.squared
+R2_complex <- summary(model_complex_updated)$adj.r.squared
+
+R2_simple
+R2_complex
+
+kul_R2 <- R2_complex - R2_simple
+kul_R2
 ```
+
+### A két modell összehasonlítása
+Az egyszerű és a komplex regressziós modell összehasonlítása alapján jól látható, hogy a kiegészített modell lényegesen jobb illeszkedést biztosít a fájdalom pontszámok magyarázatára. Az AIC-értékek alapján a komplex modell (AIC = 526.28) kedvezőbb, mint az egyszerű modell (AIC = 569.56). A varianciaanalízis eredménye szerint a komplex modell szignifikánsan jobb illeszkedést nyújtott, mint az egyszerű modell, F(4,150) = 14.48, p < .001. Ez azt mutatja, hogy a további változók (STAI_trait, pain_cat, mindfulness, cortisol_serum) bevonása jelentősen növelte a modell magyarázóerejét. Az egyszerű modell R²-értéke 0.061, míg a komplex modellé lényegesen magasabb, 0.304. Ennek megfelelően a magyarázott variancia növekedése (ΔR²) 0.243, ami azt mutatja, hogy a további prediktorok bevonása közel 24%-kal javította a fájdalom pontszámok varianciájának magyarázatát.
+Összességében tehát a statisztikai mutatók konzisztensen azt jelzik, hogy a komplex modell lényegesen jobb, mint az egyszerű modell. A kiegészített prediktorok érdemben hozzájárulnak a posztoperatív fájdalom pontosabb előrejelzéséhez, ezért a komplex modell tekinthető a megfelelőbb választásnak.
 
