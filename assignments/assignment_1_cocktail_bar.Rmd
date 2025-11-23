@@ -17,6 +17,7 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+library(circlize)
 ```
 
 # Background
@@ -31,68 +32,276 @@ Note: There are several different ways to solve these tasks, feel free to come u
 
 Read the cocktail dataset from: <https://github.com/nthun/cocktail-balance> You can also find the codebook there.
 
-```{r}
+```{r Első feladat}
+# Adatok beolvasása
+cocktails <- read_tsv("https://raw.githubusercontent.com/nthun/cocktail-balance/master/cocktail_data.tsv", show_col_types = FALSE)
 
+# Ellenőrzés - adatok áttekintése
+names(cocktails)
+glimpse(cocktails)
+head(cocktails)
+colSums(is.na(cocktails))
+summary(cocktails)
 ```
 
 ## 2. Transform the data table and clean the ingredient variable!
 
 The ingredients are currently in a single cell for each cocktail. It would be better to put them in separate rows. Also, the variable should be cleaned of all quantities (e.g. 1/2 oz, 2 dashes, etc.), and the indicator of alcohol content (e.g. 47.3% abv). You will need to use this cleaned table in later tasks.
 
-```{r}
+```{r Második feladat}
+# Az ingredients oszlop áttekintése (első 10 sor)
+head(cocktails$ingredients, 10)
 
+# 1. lépés: Hozzávalók szétválasztása
+cocktails_hozzavalok <- cocktails %>% 
+  separate_rows(ingredients, sep = "<br/?>|<b4/?>")%>%
+  
+# 2. lépés: Mennyiségek eltávolítása
+mutate(ingredient_tiszta = ingredients %>% 
+      str_remove_all("\\d+\\s+\\d+/\\d+\\s*oz") %>%       # "1 1/2 oz"
+      str_remove_all("\\d+\\.\\d+\\s*oz") %>%             # "0.875 oz", "1.5 oz"
+      str_remove_all("\\d+/\\d+\\s*oz") %>%               # "3/4 oz", "1/2 oz"
+      str_remove_all("\\d+\\s*oz") %>%                    # "2 oz", "1 oz"
+      str_remove_all("\\d+\\s*drops?") %>%                # "3 drops", "2 drop"
+      str_remove_all("\\d+\\s*dash(es)?") %>%             # "2 dashes"
+      str_remove_all("\\d+\\s*ml") %>%                    # "30 ml"
+      str_remove_all("\\d+\\s*cl") %>%                    # "3 cl"
+      str_remove_all("\\d+\\s*tsp") %>%                   # "1 tsp"
+      str_remove_all("\\d+\\s*tbsp") %>%                  # "2 tbsp"
+      str_remove_all("\\d+\\s*barspoons?") %>%            # "1 barspoon"
+      str_remove_all("\\d+\\s*bsp") %>%                   # "1 bsp"
+      str_remove_all("\\d+\\s*parts?") %>%                # "2 parts"
+# Alkoholtartalom eltávolítása
+      str_remove_all("\\(\\d+\\.?\\d*%\\s*abv\\)") %>%    # "(40% abv)", "(50% abv)"
+      str_remove_all("\\d+\\.?\\d*%\\s*abv") %>%          # "47.3% abv"
+# Szóközök eltávolítása 
+      str_trim() %>% 
+# Felesleges karakterek eltávolítása
+      str_remove("^[,\\-\\s]+") %>%
+      str_remove("[,\\-\\s]+$")) %>% 
+# Üres sorok kiszűrése
+  filter(ingredient_tiszta != "" & !is.na(ingredient_tiszta))
+
+# 3. lépés: Ellenőrzés
+cocktails_hozzavalok %>% 
+  select(name, ingredients, ingredient_tiszta) %>% 
+  head(30)
+
+# Problémás értékek keresése
+cat("\n=== Problémás értékek (ha van): ===\n")
+cocktails_hozzavalok %>% 
+  filter(str_detect(ingredient_tiszta, "\\d|<br|<b4|bsp")) %>% 
+  select(ingredient_tiszta) %>% 
+  distinct() %>% 
+  arrange(ingredient_tiszta) %>%
+  print(n = Inf)
+
+# 4. lépés Hibás hozzávaló javítása
+cocktails_hozzavalok <- cocktails_hozzavalok %>% 
+  mutate(
+    ingredient_tiszta = str_replace_all(ingredient_tiszta, "cr\u008fme", "creme"))
+
+# Ellenőrzés
+cocktails_hozzavalok %>% 
+  filter(str_detect(ingredient_tiszta, "cacao")) %>% 
+  distinct(ingredient_tiszta)
+
+# 5. lépés Alternatív hozzávalók jelzése
+cocktails_hozzavalok <- cocktails_hozzavalok %>% 
+  mutate(
+# Elgépelések/egységesítések javítása
+    ingredient_tiszta_javitott = case_when(
+      ingredient_tiszta == "Luxardo Marschino" ~ "Luxardo Maraschino",
+      ingredient_tiszta == "simple" ~ "simple syrup",
+      ingredient_tiszta == "saline" ~ "saline solution",
+      TRUE ~ ingredient_tiszta),
+# Az OR tartalmú hozzávalók logikai kapcsolata 
+    is_alternative = str_detect(ingredient_tiszta, " or "),
+# Megjegyzés oszlop
+    megjegyzes = if_else(is_alternative, 
+                         "Két alternatív hozzávaló közül választani kell", 
+                         NA_character_))
+
+# Ellenőrzés
+cocktails_hozzavalok %>% 
+  filter(is_alternative) %>% 
+  select(name, ingredient_tiszta_javitott, is_alternative, megjegyzes) %>% 
+  distinct()
 ```
 
 ## 3. All ingredients in alphabetical order
 
 Before opening the bar, you need to find a reliable supplier that has all the ingredients. You need to send a list of all possible ingredients you will need. They don't need the quantities (i.e. how many of these are needed), just the names of the ingredients.
 
-```{r}
+```{r Hamradik feladat}
+# Egyedi hozzávalók ABC sorrendben
+osszes_hozzavalo <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%  # Csak azokat, ahol nincs "or"
+  distinct(ingredient_tiszta_javitott) %>% 
+  arrange(str_to_lower(ingredient_tiszta_javitott))  # Kisbetűsítve rendezve
 
+# Megjelenítés
+print(osszes_hozzavalo, n = Inf)
 ```
 
 ## 4. Number of unique ingredients
 
 How many different ingredients you will need?
 
-```{r}
+```{r Negyedik feladat}
+# Egyedi hozzávalók száma (az "or" tartalmúak nélkül)
+egyedi_hozzavalok_szama <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%  # Szűrés az "or" tartalmúakra
+  distinct(ingredient_tiszta_javitott) %>% 
+  nrow()
 
+# Megjelnítés
+cat("Egyedi hozzávalók száma:", egyedi_hozzavalok_szama, "\n")
 ```
 
 ## 5. What are the top 10 ingredients?
 
 What are the 10 most frequently used ingredients? If there are ties, you can list more than 10.
 
-```{r}
+```{r Ötödik feladat}
+# Top 10 leggyakrabban használt hozzávaló
+top_10_hozzavalok <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%  # Szűrés az "or" tartalmúakra
+  count(ingredient_tiszta_javitott, sort = TRUE) %>%
+  slice_max(n, n = 10, with_ties = TRUE)
 
+# Megjelenítés
+print(top_10_hozzavalok)
+
+# Vizualizáció
+top_10_hozzavalok %>% 
+  ggplot(aes(x = reorder(ingredient_tiszta_javitott, n), y = n, fill = n)) +
+  geom_col() +
+  scale_fill_gradient(low = "#ffcccc", high = "#cc0000") +
+  coord_flip() +
+  labs(title = "Top 10 leggyakoribb hozzávaló",
+       x = "Hozzávaló",
+       y = "Előfordulások száma") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
+        legend.position = "none")
 ```
 
 ## 6. Which cocktail(s) has/have the most ingredients?
 
 Count the number of ingredients and filter all the cocktails that has that many.
 
-```{r}
+```{r Hatodik feladat}
+# Hozzávalók száma
+hozzavalok_szama <- cocktails_hozzavalok %>% 
+  group_by(name) %>% 
+  summarise(n_ingredients = n()) %>% 
+  arrange(desc(n_ingredients))
 
+# Hozzávalók száma max.
+max_ingredients <- max(hozzavalok_szama$n_ingredients)
+legtobbhoz_koktelok <- hozzavalok_szama %>% 
+  filter(n_ingredients == max_ingredients)
+
+# Megjelenítés
+cat("Legtöbb hozzávaló egy koktélban:", max_ingredients, "\n\n")
+print(legtobbhoz_koktelok)
+
+
+# Vizuális megjelenítés - Chord diagram
+chord_data <- cocktails_hozzavalok %>%
+  filter(name %in% legtobbhoz_koktelok$name) %>%
+  select(name, ingredient_tiszta) %>%
+  table() %>%
+  as.matrix()
+
+chordDiagram(
+  chord_data,
+  transparency = 0.5,
+  annotationTrack = "grid",
+  preAllocateTracks = list(track.height = 0.3))
+
+# Címkék hozzáadása
+circos.trackPlotRegion(
+  track.index = 1, 
+  panel.fun = function(x, y) {
+    xlim = get.cell.meta.data("xlim")
+    sector.name = get.cell.meta.data("sector.index")
+    circos.text(mean(xlim), 0.1,
+                sector.name, 
+                facing = "clockwise", 
+                niceFacing = TRUE, 
+                adj = c(0, 0.5), 
+                cex = 0.9)}, 
+  bg.border = NA)
+title("Legtöbb hozzávalójú koktél(ok) - Chord diagram")
+circos.clear()
 ```
 
 ## 7. How many ingredients appear in only one cocktail (rare ingredient)?
 
 Count all cocktails with only one ingredient, and
 
-```{r}
+```{r Hetedik feladat}
+# Ritka hozzávalók száma
+ritka_hozzavalok <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%
+  group_by(ingredient_tiszta_javitott) %>% 
+  summarise(n_koktelok = n_distinct(name)) %>%
+  filter(n_koktelok == 1) %>%
+  arrange(ingredient_tiszta_javitott)
 
+# Hány ritka hozzávaló van?
+cat("Ritka hozzávalók száma (csak 1 koktélban szerepelnek):", nrow(ritka_hozzavalok), "\n\n")
+
+# Ritka hozzávalók litstája
+print(ritka_hozzavalok, n = Inf)
 ```
 
 ## 8. Which cocktail has an ingredient that is only used in one cocktail?
 
-```{r}
+```{r Nyolcadik feladat}
+# Ritka hozzávalók
+ritka_hozzavalok_lista <- ritka_hozzavalok %>% 
+  pull(ingredient_tiszta_javitott)
 
+# Ritka hozzávalókhoz tartozó koktélok
+koktelok_ritka_hozzavaloval <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%
+  filter(ingredient_tiszta_javitott %in% ritka_hozzavalok_lista) %>% 
+  distinct(name) %>% 
+  arrange(name)
+
+# Megjelenítés
+cat("Ritka hozzávalót tartalmazó koktélok száma:", nrow(koktelok_ritka_hozzavaloval), "\n\n")
+print(koktelok_ritka_hozzavaloval, n = Inf)
+
+# Részletes lista (Koktél neve és a ritka hozzávaló)
+cat("\n=== Részletes lista: koktél és ritka hozzávalója ===\n")
+cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%
+  filter(ingredient_tiszta_javitott %in% ritka_hozzavalok_lista) %>% 
+  select(name, ingredient_tiszta_javitott) %>% 
+  arrange(name) %>% 
+  print(n = Inf)
 ```
 
 ## 9. What are the cocktails without rare ingredients?
 
-```{r}
-  
+```{r Kilencedik feladat}
+# Az összes koktél
+osszes_koktel <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>% 
+  distinct(name)
+
+# Koktélok ritka hozzávaló nélkül
+koktelok_ritka_nelkul <- osszes_koktel %>% 
+  filter(!name %in% koktelok_ritka_hozzavaloval$name) %>% 
+  arrange(name)
+
+# Megjelenítés
+cat("Ritka hozzávaló nelküli koktélok száma:", nrow(koktelok_ritka_nelkul), "\n\n")
+print(koktelok_ritka_nelkul, n = Inf)
 ```
 
 ## 10. Create a cheat sheet for the bartender!
@@ -107,8 +316,29 @@ tribble(~name, ~Lime, ~`White rum`, ~`Cane sugar`, ~`Coca-cola`, ~Mint, ~Soda,
     relocate(name, sort(names(.)))
 ```
 
-```{r}
+```{r Tizedik feladat}
+# Bartender cheat sheet mátrix létrehozása
+cheat_sheet <- cocktails_hozzavalok %>% 
+  filter(!is_alternative) %>%  
+  # FONTOS: distinct() eltávolítja a duplikátumokat!
+  distinct(name, ingredient_tiszta_javitott, .keep_all = TRUE) %>%
+  mutate(present = "X") %>%  
+  select(name, ingredient_tiszta_javitott, present) %>% 
+  pivot_wider(
+    names_from = ingredient_tiszta_javitott,
+    values_from = present
+  ) %>% 
+  # Az NA értékeket cseréljük üres stringre
+  mutate(across(-name, ~replace_na(., ""))) %>%
+  # Oszlopok ABC sorrendbe rendezése (name oszlop marad elöl)
+  select(name, sort(names(.)[-1]))
 
+# Megjelenítés
+cat("Cheat sheet dimenziók:", nrow(cheat_sheet), "koktél x", ncol(cheat_sheet)-1, "hozzávaló\n\n")
+View(cheat_sheet)
+
+# A bartendernek adható változat
+write_csv(cheat_sheet, "bartender_cheat_sheet.csv")
 ```
 
 
