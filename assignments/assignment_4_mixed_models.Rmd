@@ -9,6 +9,7 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+options(repos = c(CRAN = "https://cran.rstudio.com/"))
 ```
 
 # Introduction
@@ -58,6 +59,10 @@ Compare the model coefficients and the confidence intervals observed in this ass
 Read the datasets used in this assignment. Pay attention to the extensions of the datafiles.
 
 ```{r}
+install.packages("foreign")
+library(foreign)
+dataA <- read.spss("C:/Users/ferge/Documents/elte-ppk-r-course-Fall-2025-arion012/data/assignment_4_dataset_A.sav", to.data.frame = TRUE)
+dataB <- read.spss("C:/Users/ferge/Documents/elte-ppk-r-course-Fall-2025-arion012/data/assignment_4_dataset_B.sav", to.data.frame = TRUE)
 
 ```
 
@@ -66,14 +71,91 @@ Read the datasets used in this assignment. Pay attention to the extensions of th
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+summary(dataA)
+
+barplot(dataA$household_income)
+sapply(dataA, function(x) sum(is.na(x)))
+summary(dataB)
+sapply(dataB, function(x) sum(is.na(x)))
 
 ```
+
+There is no missing data, in neither datasets, datapoints seem to be fine 
+Also there is a negatíve min for household_income which might be a coding mistake
 
 ## Correct coding errors
 
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+dataA[grep('-2672', dataA$household_income), ] 
+dataA[96, 12] <- 2672
+summary(dataA$household_income)
 
+dataA = dataA %>%
+mutate(sex = factor(recode(sex,
+"1" = "man",
+"0" = "woman")))
+
+dataB = dataB %>%
+mutate(sex = factor(recode(sex,
+"1" = "man",
+"0" = "woman")))
 ```
 
+## Old regression modell on dataA
+
+```{r, include=FALSE}
+install.packages("lme4")
+library(lme4)
+install.packages("cAIC4")
+library(cAIC4)
+install.packages("performance")
+library(performance)
+```
+```{r}
+old_model <- lmer(pain ~ age + sex + STAI_trait + mindfulness + cortisol_serum + (1 | hospital), data = dataA)
+summary(old_model)
+confint(old_model)
+model_performance(old_model)
+cAIC(old_model)$caic
+
+results_old <- cbind(old_model, confint(old_model))
+results_old <- results_old[-c(1, 2), ]
+results_old <- cbind(results_old, fixef(old_model))
+view(results_old)
+```
+## Results
+
+The intercept of the model is 4.47, the fixed coefficents are age (-0,06) (CI: -0.09958978 -0.02469505), sexmale (0.39210) (CI: 0.04664124  0.74380963), sexMale (-0.10344) (CI: -2.55884755  2.33012706), STAI_trait (0.01463) (CI:-0.02815175  0.05744177), mindfulness (-0.32451) (CI: -0.49605502 -0.15274685) and cortisol_serum (0.61810) (CI: 0.39598053  0.84092435 ). Variance for the random intercept model for hospitals has an explanation for variance of 0.3011, which is a moderate effect on the outcome. The models intercept is 4.47787.
+
+The results for the 3rd assigment: Intercept 4.26860, age -0.05996, sexmale 0.39433, sexwoman -0.35991, STAI_trait 0.02077, mindfulness -0.25702, cortisol_serum  0.59165. 
+
+The two modell has similar outcomes, with little difference in the coefficents of the male gender, mindfulness, STAI_trait and cortisol_serum. Marginal R^2 is 0.314 so the, while conditional R^2 is 0.428, which means if I'm right that the fixed effect explains 0.314 of the variance while with the random predictors the explained variance is 0.428.
+
+## Old regression modell on dataB
+
+```{r}
+predictionB = predict(old_model, newdata = dataB, allow.new.levels = TRUE)
+
+dataB <- cbind(dataB, predictionB)
+residuals <- dataB$pain - dataB$predictionB
+RSS <- sum(residuals^2)
+RSS
+mean_pain <- mean(dataB$pain)
+TSS <- sum((dataB$pain - mean_pain)^2)
+predB_R2 = 1 - (RSS/TSS)
+predB_R2
+```
+
+## Discussuion
+
+The model got an R^2 of 0.3226718 being ran on the second model, which is quite low. Compared to the conditional R^2 on data set A which was 0.428. But quite similar to the Margival R^2 which was 0.314. In the original setting in assigment 3 it got a R^2 of 0.27 which is lower compared to these outcomes.
+This upgrade in the mixed model can derive from taking in consideration the clustering of hospitals and acting on it by letting each one have its own intercept. While in the older model it wasn't considered and this addition raises the R^2 to a higher level. 
+
+The intercept correlated negatively with most fixed effects (mostly with age -0.594, mindfulness -0.414 and STAI_trait - 0.426), 
+Yet comparing the confidence intervals of the two research reveals that there are minor differences between the effect of the same random predictor groups which means that the effect is not based necessarily on hospital care and is part of a trend which is quite stable across multiple samples. 
+
+Strongest predictors to experienced pain according to these studies are the female gender (-0,1)(-0.35), mindfulness (-0.3)(-0.25) and cortisol serum (0.61), (0.59) but taking into consideration of the confidence intervals the effect of female gender might be 0 according to the mixed modell, and it wasnt significant in the first run neither so we should look out for it. 
+
+Honorable mention of predictors are the age (-0,05)(-0.06) which has low effect yet is significant. STAI on the contrary is neither impactful (0.02)(0.01) neither significant. 
