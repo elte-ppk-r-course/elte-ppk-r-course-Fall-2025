@@ -20,6 +20,12 @@ You will have to create 3 plots based on the datasets and instructions detailed 
 knitr::opts_chunk$set(echo = FALSE)
 library(tidyverse)
 library(tidytuesdayR)
+library(here)
+here::i_am("README.md")
+
+data_task_1 <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/refs/heads/main/data/2020/2020-09-22/expeditions.csv")
+data_task_2 <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/refs/heads/main/data/2019/2019-02-19/phd_by_field.csv")
+data_task_3 <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/refs/heads/main/data/2019/2019-11-05/commute.csv")
 ```
 
 ## Task 1: Climbing expeditions
@@ -31,6 +37,27 @@ The 2020-09-22 TidyTueday datasets are about climbing expeditions. From the thre
 -   The bar colors use the viridis palette and light theme.
 
 ```{r}
+data_task_1 |> 
+  mutate(peak_name = forcats::fct_lump(peak_name, n = 15)) |>
+  filter(peak_name != "Other") |>
+  mutate(peak_name = forcats::fct_reorder(peak_name, peak_name, .fun = length)) |> 
+  group_by(season, peak_name) |>
+  ggplot(aes(x = peak_name, fill = season)) +
+  geom_bar(aes(fill = season), show.legend = T) +
+  coord_flip() +
+  scale_fill_viridis_d() +
+  theme_light() +
+  labs(title = "The 15 most popular peaks stacked by season of expedition",
+       y = "Number of expeditions") +
+  theme(legend.position = "bottom",
+        axis.title.y = element_blank(),
+        plot.title = element_text(size = 12),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 12),
+        axis.text = element_text(size = 12)
+        )
+
+ggsave(here("assignments", "assignment_2_plots", "task_1_expeditions.png"), width = 8, height = 6, dpi = 200)
 
 ```
 
@@ -45,7 +72,26 @@ Notes:
 -   The line size is 1.2, the colors are from the brewer "Dark2" palette. The theme is set to minimal.
 
 ```{r}
+data_task_2 |> 
+  group_by(broad_field, year) |> 
+  summarise(total_phds = sum(n_phds, na.rm = TRUE)) |> 
+  ggplot(aes(x = year, y = total_phds, color = broad_field)) +
+  geom_line(size = 1.2) +
+  scale_x_continuous(breaks = scales::pretty_breaks()) +
+  scale_y_continuous(labels = scales::comma_format()) +
+  scale_color_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(title = "Number of awarded Ph.D.-s in the US by year",
+       color = "Broad field") +
+  theme(legend.position = "right",
+        plot.title = element_text(size = 12),
+        axis.text.x = element_text(size = 12),
+        axis.text = element_text(size = 12),
+        axis.title.y = element_blank(),
+        axis.title.x = element_blank()
+        )
 
+ggsave(here("assignments", "assignment_2_plots", "task_2_phds_awarded.png"), width = 8, height = 6, dpi = 200)
 ```
 
 ## Task 3: Commute in the US
@@ -59,5 +105,48 @@ Notes:
 -   The point size is 2, . The theme is set to light.
 
 ```{r}
+data_task_3_setup = data_task_3 |> 
+  group_by(state, mode) |> 
+  mutate(
+            total_commutes = sum(n, na.rm = TRUE)
+            ) |>
+  select(state, mode, total_commutes, state_region, state_abb) |>
+  distinct() |> 
+  group_by(state) |> 
+  mutate(has_pair = if_else(state %in% (state[mode == "Bike"]) 
+                                & state %in% (state[mode == "Walk"]), TRUE, FALSE)) |> 
+  filter(has_pair == TRUE) |> 
+  ungroup() |> 
+  select(-has_pair) |> 
+  pivot_wider(names_from = mode, values_from = total_commutes)
 
+
+data_task_3_setup |>
+  ggplot(aes(x = Walk, 
+             y = Bike,
+             color = state_region)) +
+  geom_point(size = 2) +
+  geom_text(aes(label = state_abb), size = 4, color = "black") +
+  scale_x_log10(labels = scales::comma_format()) +
+  scale_y_log10(
+  limits = c(100, NA),        # ensure 100 is included
+  breaks = c(100, 1000, 10000, 100000),
+  labels = scales::comma_format()
+) +
+  theme_light() +
+  labs(title = "Title number of people walking vs. biking to work in each USA state",
+       x = "Number of ppl walking to work (log N)",
+       y = "Number of ppl biking to work (log N)",
+       color = "State region") +
+  theme(legend.position = "right",
+        plot.title = element_text(size = 12),
+        axis.text.x = element_text(size = 12),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 12)
+        )
+  
+
+ggsave(here("assignments", "assignment_2_plots", "task_3_commute.png"), width = 8, height = 6, dpi = 200)
+
+# y axis starts from 100
 ```
