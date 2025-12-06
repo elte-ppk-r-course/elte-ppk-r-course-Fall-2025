@@ -46,6 +46,18 @@ The ingredients are currently in a single cell for each cocktail. It would be be
 cocktails_long <- cocktails %>%
   separate_rows(ingredients, sep = "<br/>")
 
+cocktails_long$ingredients
+
+### I've noticed that the 33rd, 71st and 94th row of `ingredients` contains a mistake (the characters separating the different ingredients should be <br/> but it is <b4/> in row 94, and <br> in rows 33 and 71 ) so I corrected those mistakes
+cocktails_long <- cocktails_long %>%
+  separate_rows(ingredients, sep = "<br>")
+
+cocktails_long <- cocktails_long %>%
+  separate_rows(ingredients, sep = "<b4/>")
+
+### checking the final `ingredients` column, making sure there are no more mistakes
+cocktails_long$ingredients
+
 ### removing the quantities and alcohol content indicators
 cocktails_long <- cocktails_long %>%
   mutate(ingredients = str_remove(ingredients, ".*oz "))
@@ -78,6 +90,15 @@ Before opening the bar, you need to find a reliable supplier that has all the in
 ```{r}
 ### making the ingredients variable into a factor and printing factor levels
 
+ingr_factor <- factor(cocktails_long$ingredients)
+
+levels(ingr_factor)
+
+### I've noticed that there is a `gin` factor level and a `gin ` factor level with a space, so I put them into the same factor called `gin`
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = fct_collapse(ingredients, gin=c("gin", "gin ")))
+
+### creating the ingredients factor again with the errors corrected and printing the levels
 ingr_factor <- factor(cocktails_long$ingredients)
 
 levels(ingr_factor)
@@ -200,6 +221,17 @@ tribble(~name, ~Lime, ~`White rum`, ~`Cane sugar`, ~`Coca-cola`, ~Mint, ~Soda,
 ```
 
 ```{r}
+### creating an empty matrix
+
+
+ingr_table <- as.data.frame.matrix(table(cocktails_long$name, cocktails_long$ingredients))
+
+ingr_table <- ingr_table %>%
+  mutate(across(everything(), ~ case_when(. == 1 ~ "X",
+            . == 0 ~ "")))
+
+ingr_table
+
 
 ```
 
