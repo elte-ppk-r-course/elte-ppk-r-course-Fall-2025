@@ -59,7 +59,12 @@ In your discussion of the findings, briefly interpret the results of the above a
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
 ```{r}
+library(tidyverse)
+library(readxl)
+library(lme4)
 
+path <- file.path("data/assignment_3_dataset.xlsx")
+data <- read_excel(path, sheet=1)
 ```
 
 ## Data and model diagnostics 
@@ -69,7 +74,31 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+##### getting a summary of all the variables in the dataset
+summary(data)
 
+str(data)
+
+##### checking the distribution of the numeric variables that are used in the complex model
+ggplot(data, aes(pain)) +
+  geom_histogram()
+
+ggplot(data, aes(STAI_trait)) +
+  geom_histogram()
+
+ggplot(data, aes(pain_cat)) +
+  geom_histogram()
+
+ggplot(data, aes(cortisol_serum)) +
+  geom_histogram()
+
+ggplot(data, aes(cortisol_saliva)) +
+  geom_histogram()
+
+ggplot(data, aes(mindfulness)) +
+  geom_histogram()
+
+table(data$sex)
 ```
 
 #### Correct coding errors
@@ -77,7 +106,33 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+##### since the `mindfulness` variable should have values between 1 and 6 per the description, but the maximum value is 6.220 I checked for other values above 6
+data$mindfulness > 6
 
+##### the condition is only true in the case of one observation, observation 49, so I removed that row
+data <- data%>%
+  filter(mindfulness <= 6) %>%
+  droplevels()
+
+data$mindfulness > 6
+
+##### `data$mindfulness > 6` returns false for every observation
+
+##### since the level of pain was recorded on a scale of 0 to 10 and the EDA shows that the maximum of the variable is 50 in the dataset, I checked for any values above 10
+data$pain > 10
+
+##### the condition proves true on observation 142, so I removed that observation from the data
+data <- data %>%
+  filter(pain <= 10) %>%
+  droplevels()
+
+##### in the table showing how many observation are from the 2 sexes it is visible, that for one observation the value of sex is woman instead of female, so I turned the character variable into a factor variable and fixed the issue
+data <- data %>%
+  mutate(sex = factor(sex)) %>%
+  mutate(sex = fct_collapse(sex, female = c("female", "woman"))) %>%
+  droplevels()
+
+##### making sure ``
 ```
 
 ### Model diagnostics
@@ -86,7 +141,8 @@ If you find values in the dataset during the EDA, that are not correct based on 
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
 ```{r}
-
+##### building the complex model
+complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_saliva + cortisol_serum, data = data)
 ```
 
 #### Checking for influential outliers
@@ -94,7 +150,19 @@ In order to test the more complex model for outliers and to test the assumptions
 Check for outlier values in the model.
 
 ```{r}
+##### checking the observations with the highest leverage
+complex_model %>%
+  augment() %>%
+  arrange(desc(.hat)) %>%
+  head()
 
+##### checking the observations with the highest Cook's distance
+complex_model %>%
+  augment() %>%
+  arrange(desc(.cooksd)) %>%
+  head()
+
+##### based on these model diagnostics no observations were removed, since Cook's distances were not alarmingly large
 ```
 
 #### Checking assumptions
