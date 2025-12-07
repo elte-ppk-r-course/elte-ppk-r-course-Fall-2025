@@ -62,6 +62,8 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 library(tidyverse)
 library(readxl)
 library(lme4)
+library(broom)
+library(ggfortify)
 
 path <- file.path("data/assignment_3_dataset.xlsx")
 data <- read_excel(path, sheet=1)
@@ -170,7 +172,14 @@ complex_model %>%
 Check the normality assumption.
 
 ```{r}
+##### checking the normality (of the residuals)
+resid_hist <- hist(resid(complex_model))
+resid_hist
 
+qqplot1 <- autoplot(complex_model, which = 2)
+qqplot1
+
+##### based on the Q-Q plot of theoretical quantities vs. standardized residuals and the histogram of the residuals, the residuals' distirbution is close to a normal distribution
 ```
 
 Check the linearity assumption.
