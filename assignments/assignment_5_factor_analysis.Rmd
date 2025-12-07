@@ -1,6 +1,6 @@
 ---
 title: "Assignment 6: "
-author: "Marton Kovacs"
+author: "Nyiro Kovacs Mate"
 output: html_document
 editor_options: 
   chunk_output_type: console
@@ -9,6 +9,11 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+library(ggplot2)
+library(readr)
+library(dplyr)
+library(stringr)
+library(psych)
 ```
 
 # Introduction
@@ -103,13 +108,14 @@ Talk about the limitations of your study and findings.
 Read the Animal Rights Scale (ARQ) dataset from the 'data/' folder. Pay attention to the extension.
 
 ```{r}
-
+ars_data <- read.csv("/Users/Giga/Desktop/r_assignments/elte-ppk-r-course-Fall-2025/data/assignment_5_dataset.csv")
 ```
 
 ## EDA
 
 ```{r}
-
+describe(ars_data)
+summary(ars_data)
 ```
 
 ## Data manipulation
@@ -119,7 +125,16 @@ Recode the sex and party variables as factor type variables with the following l
   * party: 1 - democrat, 2 - republican, 3 - other, 4 - none
 
 ```{r}
-
+ars_data <- ars_data %>%
+mutate(sex = fct_recode(factor(sex), "male" = "1", "female" = "2")) %>%
+mutate(party = fct_recode(factor(party), "democrat" = "1", "republican" = "2", "other" = "3", "none" = "4")) %>%
+  mutate(
+    ar16 = 6 - ar16,
+    ar19 = 6 - ar19,
+    ar21 = 6 - ar21,
+    ar24 = 6 - ar24,      #I have noticed, that some of the items are reversed, so I reversed their scoring for better factor analysis 
+    ar28 = 6 - ar28
+  )
 ```
 
 # Creating a correlation matrix
@@ -127,13 +142,14 @@ Recode the sex and party variables as factor type variables with the following l
 __Note:__ Remember to only include the variables of the questionnaire that will be part of the factor analysis.
 
 ```{r}
-
+ars_items <- ars_data %>% 
+  select(starts_with("ar"))
 ```
 
 Create the correlation matrix.
 
 ```{r}
-
+cor_matrix <- cor(ars_items, use="pairwise.complete.obs")
 ```
 
 ## Visualizing the correlation matrix
