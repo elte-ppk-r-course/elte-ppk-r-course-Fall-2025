@@ -85,6 +85,9 @@ str(data)
 ggplot(data, aes(pain)) +
   geom_histogram()
 
+ggplot(data, aes(age)) +
+  geom_histogram()
+
 ggplot(data, aes(STAI_trait)) +
   geom_histogram()
 
@@ -173,10 +176,10 @@ Check the normality assumption.
 
 ```{r}
 ##### checking the normality (of the residuals)
-resid_hist <- hist(resid(complex_model))
-resid_hist
+resid_hist1 <- hist(resid(complex_model))
+resid_hist1
 
-qqplot1 <- autoplot(complex_model, which = 2)
+qqplot1 <- autoplot(complex_model, which = 2) + ggtitle ("complex model #1")
 qqplot1
 
 ##### based on the Q-Q plot of theoretical quantities vs. standardized residuals and the histogram of the residuals, the residuals' distirbution is close to a normal distribution
@@ -185,13 +188,16 @@ qqplot1
 Check the linearity assumption.
 
 ```{r}
-
+##### plotting residuals vs. fitted values to check the linearity assumption
+resid_plot1 <- autoplot(complex_model, which = 1) + ggtitle ("complex model #1")
+resid_plot1
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
-
+homosc_plot1 <- autoplot(complex_model, which = 3) + ggtitle ("complex model #1")
+homosc_plot1
 ```
 
 Check the multicollinearity assumption.
@@ -203,7 +209,11 @@ https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
 ```{r}
+##### loading the car package
+library(car)
 
+##### getting the VIF values of the complex model
+vif(complex_model)
 ```
 
 ### Making decision based on model diagnostics
@@ -211,12 +221,26 @@ http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
-
+##### since the two variables measuring cortisol (`cortisol_saliva` and `cortisol_seum`) are above the threshold for acceptable VIF value, one of them should be removed from the model, based on their description serum cortisol is more reliable, so saliva cortisol will be removed
+complex_model2 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data = data)
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
+##### checking the observations with the highest leverage
+complex_model2 %>%
+  augment() %>%
+  arrange(desc(.hat)) %>%
+  head()
+
+##### checking the observations with the highest Cook's distance
+complex_model2 %>%
+  augment() %>%
+  arrange(desc(.cooksd)) %>%
+  head()
+
+##### based on the Cook's distance and leverage values the updated model has no influential or high leverage outliers that would have to be removed
 
 ```
 
@@ -225,25 +249,32 @@ If based on the assumption tests you decide to drop a predictor variable you sho
 Normality assumption
 
 ```{r}
+##### checking the normality (of the residuals)
+resid_hist2 <- hist(resid(complex_model2)) + ggtitle ("complex model #2")
+resid_hist2
 
+qqplot2 <- autoplot(complex_model2, which = 2) + ggtitle ("complex model #2")
+qqplot2
 ```
 
 Linearity assumption
 
 ```{r}
-
+resid_plot2 <- autoplot(complex_model2, which = 1) + ggtitle ("complex model #2")
+resid_plot2
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
-
+homosc_plot2 <- autoplot(complex_model2, which = 3) + ggtitle ("complex model #2")
+homosc_plot2
 ```
 
 Multicollinearity assumption
 
 ```{r}
-
+vif(complex_model2)
 ```
 
 ## Model comparison
@@ -251,13 +282,25 @@ Multicollinearity assumption
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
-
+simple_model <- lm(pain ~ age + sex, data = data)
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
+##### getting the required model diagnostics for the simpler model
+summary(simple_model)
+simple_model %>%
+  glance()
 
+##### The adjusted coefficient of determination for the simpler model is 0.069 which means that the model poorly fits the used data, which means it does not explain the variance in the pain variable well.
+
+##### getting the required model diagnostic values for the updated complex model
+summary(complex_model)
+complex_model %>%
+  glance()
+
+##### For the complex model, the adjusted coefficient of determination is 0.321 which means the model explains 32.1% of the variance in the predicted value, and since the adjusted coefficient of determination is similar to the ordinary coefficient of determination (R^2 = 0.352), the model is a good fit. 
 ```
 
 Compare the two models.
