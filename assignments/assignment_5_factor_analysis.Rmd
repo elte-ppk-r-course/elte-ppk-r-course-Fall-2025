@@ -14,6 +14,8 @@ library(readr)
 library(dplyr)
 library(stringr)
 library(psych)
+library(corrplot)
+library(MVN)
 ```
 
 # Introduction
@@ -149,7 +151,7 @@ ars_items <- ars_data %>%
 Create the correlation matrix.
 
 ```{r}
-cor_matrix <- cor(ars_items, use="pairwise.complete.obs")
+cor_matrix <- cor(ars_items, use = "pairwise.complete.obs")
 ```
 
 ## Visualizing the correlation matrix
@@ -157,7 +159,7 @@ cor_matrix <- cor(ars_items, use="pairwise.complete.obs")
 Create a visualization of the results of the correlation matrix.
 
 ```{r}
-
+corrplot(cor_matrix, method = "color", type = "lower", tl.cex = 0.6)     
 ```
 
 ## Test for factorability
@@ -165,19 +167,19 @@ Create a visualization of the results of the correlation matrix.
 Calculate the KMO score.
 
 ```{r}
-
+KMO(ars_items) #KMO score is .88, thus sampling adequacy is suitable for factor analysis
 ```
 
 ## Test for multivariate normality
 
 ```{r}
-
+mardia(ars_items, use_population = TRUE, ) #Both skewness and kurtosis are significant, indicating violation of normality
 ```
 
 Test for skewness and kurtosis.
 
 ```{r}
-
+describe(ars_items)[, c("skew", "kurtosis")]
 ```
 
 ## Create scree plot
@@ -185,7 +187,9 @@ Test for skewness and kurtosis.
 Create a scree plot to help the decision on how many factors to include.
 
 ```{r}
+scree(ars_items)
 
+#I choose a one-factor solution because the scree plot shows an elbow after the first factor. Both parallel analysis and Eigenvalues support it.
 ```
 
 ## Run the factor analysis
@@ -193,31 +197,34 @@ Create a scree plot to help the decision on how many factors to include.
 Run the factor analysis with the chosen number of factors.
 
 ```{r}
+ars_one_factor <- ars_items %>%
+  fa(ars_items, nfactors = 1)
 
+fa.diagram(ars_one_factor)
 ```
 
 Sort the communality scores in decreasing order.
 
 ```{r}
-
+sort(ars_one_factor$communality, decreasing = TRUE)
 ```
 
 Calculate the mean communality scores.
 
 ```{r}
-
+mean_communality <- mean(ars_one_factor$communality)
 ```
 
 Show the factor loadings for the chosen factor structure.
 
 ```{r}
-
+loadings <- ars_one_factor$loadings
 ```
 
 Visualize the factor structure.
 
 ```{r}
-
+fa.diagram(ars_one_factor)
 ```
 
 ## Run linear regression
@@ -225,13 +232,16 @@ Visualize the factor structure.
 Calculate the factor scores.
 
 ```{r}
-
+factor_scores <- ars_one_factor$scores
 ```
 
 Bind factor scores to the original dataset.
 
 ```{r}
+ars_data_with_scores <- cbind(ars_data, factor_scores)
 
+ars_data_with_scores <- ars_data_with_scores %>%
+  rename(scores = MR1)
 ```
 
 Run the logistic regression.
