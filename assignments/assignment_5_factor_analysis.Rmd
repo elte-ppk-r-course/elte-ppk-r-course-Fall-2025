@@ -198,7 +198,7 @@ Run the factor analysis with the chosen number of factors.
 
 ```{r}
 ars_one_factor <- ars_items %>%
-  fa(ars_items, nfactors = 1)
+  fa(ars_items, nfactors = 1) #In a one-factor structure rotation is not needed
 
 fa.diagram(ars_one_factor)
 ```
@@ -213,12 +213,14 @@ Calculate the mean communality scores.
 
 ```{r}
 mean_communality <- mean(ars_one_factor$communality)
+#The mean communality was low (.295), which I acknowledge as a limitation of the one-factor solution
 ```
 
 Show the factor loadings for the chosen factor structure.
 
 ```{r}
 loadings <- ars_one_factor$loadings
+#Item 3, 8, 16, 18 and 28 show weak (.30–.39) factor loadings, however due to their relevance I decided not to remove them
 ```
 
 Visualize the factor structure.
@@ -247,6 +249,10 @@ ars_data_with_scores <- ars_data_with_scores %>%
 Run the logistic regression.
 
 ```{r}
+linear_model <- lm(liberal ~ scores, data = ars_data_with_scores)
 
+summary(linear_model)
+#Particpants who scored higher on the animal-rights scale tended to report higher level of liberalism. Regression revealed a positive and statistically significant effect
+#As variable called "liberal" is a 1-5 likert scale (not binary), I ran a linear regression.
 ```
 
