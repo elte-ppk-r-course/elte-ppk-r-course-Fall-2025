@@ -65,11 +65,11 @@ library(readxl)
 library(lme4)
 library(broom)
 library(ggfortify)
+library(car)
 library(lm.beta)
 
 ##### Loading the data.
-path <- file.path("data/assignment_3_dataset.xlsx")
-data <- read_excel(path, sheet=1)
+data <- read_excel(file.path("assignment_3_dataset.xlsx"))
 ```
 
 ## Data and model diagnostics 
@@ -79,32 +79,30 @@ data <- read_excel(path, sheet=1)
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
-##### getting a summary of all the variables in the dataset
+##### Getting a summary of all the variables in the dataset.
 summary(data)
 
-str(data)
-
-##### checking the distribution of the numeric variables that are used in the complex model
+##### Checking the distribution of the numeric variables that are used in the complex model.
 ggplot(data, aes(pain)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(age)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(STAI_trait)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(pain_cat)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(cortisol_serum)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(cortisol_saliva)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 ggplot(data, aes(mindfulness)) +
-  geom_histogram()
+  geom_histogram(bins=10)
 
 table(data$sex)
 ```
@@ -114,7 +112,7 @@ table(data$sex)
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
-##### since the `mindfulness` variable should have values between 1 and 6 per the description, but the maximum value is 6.220 I checked for other values above 6
+##### since the `mindfulness` variable should have values between 1 and 6 per the description, but the maximum value is 6.220 according to the summary, I checked for other values above 6
 data$mindfulness > 6
 
 ##### the condition is only true in the case of one observation, observation 49, so I removed that row
@@ -124,23 +122,51 @@ data <- data%>%
 
 data$mindfulness > 6
 
-##### `data$mindfulness > 6` returns false for every observation
+##### After removing that observation `data$mindfulness > 6` returns false for every observation.
 
-##### since the level of pain was recorded on a scale of 0 to 10 and the EDA shows that the maximum of the variable is 50 in the dataset, I checked for any values above 10
+##### Since the level of pain was recorded on a scale of 0 to 10 and the EDA shows that the maximum of the variable is 50 in the dataset, I checked for any values above 10.
 data$pain > 10
 
-##### the condition proves true on observation 142, so I removed that observation from the data
+##### The condition proves true on observation 142, so I removed that observation from the data
 data <- data %>%
   filter(pain <= 10) %>%
   droplevels()
 
-##### in the table showing how many observation are from the 2 sexes it is visible, that for one observation the value of sex is woman instead of female, so I turned the character variable into a factor variable and fixed the issue
+##### In the table showing how many observations are from the 2 sexes it is visible that for one observation the value of sex is woman instead of female, so I turned the character variable into a factor variable and fixed the issue.
 data <- data %>%
   mutate(sex = factor(sex)) %>%
   mutate(sex = fct_collapse(sex, female = c("female", "woman"))) %>%
   droplevels()
 
-##### making sure ``
+##### Since some observations had to be deleted, the EDA was reran.
+##### Getting a summary of all the variables in the dataset.
+summary(data)
+
+str(data)
+
+##### checking the distribution of the numeric variables that are used in the complex model
+ggplot(data, aes(pain)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(age)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(STAI_trait)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(pain_cat)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(cortisol_serum)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(cortisol_saliva)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(mindfulness)) +
+  geom_histogram(bins=10)
+
+table(data$sex)
 ```
 
 ### Model diagnostics
@@ -149,7 +175,7 @@ data <- data %>%
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
 ```{r}
-##### building the complex model
+##### Building the complex model.
 complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_saliva + cortisol_serum, data = data)
 ```
 
@@ -158,19 +184,19 @@ complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cor
 Check for outlier values in the model.
 
 ```{r}
-##### checking the observations with the highest leverage
+##### Checking the observations with the highest leverage.
 complex_model %>%
   augment() %>%
   arrange(desc(.hat)) %>%
   head()
 
-##### checking the observations with the highest Cook's distance
+##### Checking the observations with the highest Cook's distance.
 complex_model %>%
   augment() %>%
   arrange(desc(.cooksd)) %>%
   head()
 
-##### based on these model diagnostics no observations were removed, since Cook's distances were not alarmingly large
+##### Based on these model diagnostics no observations were removed, since Cook's distances were not above 1.00 in any case.
 ```
 
 #### Checking assumptions
@@ -178,20 +204,17 @@ complex_model %>%
 Check the normality assumption.
 
 ```{r}
-##### checking the normality (of the residuals)
-resid_hist1 <- hist(resid(complex_model))
-resid_hist1
-
+##### Checking the normality assuption for the distirbution of the residuals.
 qqplot1 <- autoplot(complex_model, which = 2) + ggtitle ("complex model #1")
 qqplot1
 
-##### based on the Q-Q plot of theoretical quantities vs. standardized residuals and the histogram of the residuals, the residuals' distirbution is close to a normal distribution
+##### based on the Q-Q plot of theoretical quantities vs. standardized residuals the residuals' distirbution can be viewed as normal.
 ```
 
 Check the linearity assumption.
 
 ```{r}
-##### plotting residuals vs. fitted values to check the linearity assumption
+##### Plotting residuals vs. fitted values to check the linearity assumption.
 resid_plot1 <- autoplot(complex_model, which = 1) + ggtitle ("complex model #1")
 resid_plot1
 ```
@@ -199,6 +222,7 @@ resid_plot1
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
+##### Checking the homoscedasticity assumption.
 homosc_plot1 <- autoplot(complex_model, which = 3) + ggtitle ("complex model #1")
 homosc_plot1
 ```
@@ -212,9 +236,6 @@ https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
 ```{r}
-##### loading the car package
-library(car)
-
 ##### getting the VIF values of the complex model
 vif(complex_model)
 ```
@@ -224,26 +245,26 @@ vif(complex_model)
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
-##### since the two variables measuring cortisol (`cortisol_saliva` and `cortisol_seum`) are above the threshold for acceptable VIF value, one of them should be removed from the model, based on their description serum cortisol is more reliable, so saliva cortisol will be removed
+##### Since the two variables measuring cortisol (`cortisol_saliva` and `cortisol_seum`) are above the threshold for acceptable VIF value, one of them should be removed from the model. Based on their description, serum cortisol is more reliable, so saliva cortisol will be removed from the model. 
 complex_model2 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data = data)
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
-##### checking the observations with the highest leverage
+##### Checking the observations with the highest leverage
 complex_model2 %>%
   augment() %>%
   arrange(desc(.hat)) %>%
   head()
 
-##### checking the observations with the highest Cook's distance
+##### Checking the observations with the highest Cook's distance
 complex_model2 %>%
   augment() %>%
   arrange(desc(.cooksd)) %>%
   head()
 
-##### based on the Cook's distance and leverage values the updated model has no influential or high leverage outliers that would have to be removed
+##### Based on the Cook's distance and leverage values the updated model has no influential or high leverage outliers that would have to be removed.
 
 ```
 
@@ -252,10 +273,7 @@ complex_model2 %>%
 Normality assumption
 
 ```{r}
-##### checking the normality (of the residuals)
-resid_hist2 <- hist(resid(complex_model2)) + ggtitle ("complex model #2")
-resid_hist2
-
+##### Checking the normality of the distribution of the residuals.
 qqplot2 <- autoplot(complex_model2, which = 2) + ggtitle ("complex model #2")
 qqplot2
 ```
@@ -263,6 +281,7 @@ qqplot2
 Linearity assumption
 
 ```{r}
+##### Plotting residuals vs. fitted values to check the linearity assumption of the updated model.
 resid_plot2 <- autoplot(complex_model2, which = 1) + ggtitle ("complex model #2")
 resid_plot2
 ```
@@ -270,6 +289,7 @@ resid_plot2
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
+##### Checking the homoscedasticity of the updated model.
 homosc_plot2 <- autoplot(complex_model2, which = 3) + ggtitle ("complex model #2")
 homosc_plot2
 ```
@@ -277,7 +297,10 @@ homosc_plot2
 Multicollinearity assumption
 
 ```{r}
+##### Checking the updated model for multicollinearity using vIF values.
 vif(complex_model2)
+
+##### There are no VIF values above the threshold, since we got rid of one of the variables measuring cortisol.
 ```
 
 ## Model comparison
@@ -285,20 +308,21 @@ vif(complex_model2)
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
+##### Creating the simple model.
 simple_model <- lm(pain ~ age + sex, data = data)
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
-##### getting the required model diagnostics for the simpler model
+##### Getting the required model diagnostics for the simpler model.
 summary(simple_model)
 simple_model %>%
   glance()
 
 ##### The adjusted coefficient of determination for the simpler model is 0.069 which means that the model poorly fits the used data, which means it does not explain the variance in the pain variable well.
 
-##### Getting the required model diagnostic values for the updated complex model
+##### Getting the required model diagnostic values for the updated complex model.
 summary(complex_model)
 complex_model %>%
   glance()
