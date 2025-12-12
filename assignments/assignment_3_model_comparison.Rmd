@@ -59,12 +59,15 @@ In your discussion of the findings, briefly interpret the results of the above a
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
 ```{r}
+##### Loading the required packages for the assignment.
 library(tidyverse)
 library(readxl)
 library(lme4)
 library(broom)
 library(ggfortify)
+library(lm.beta)
 
+##### Loading the data.
 path <- file.path("data/assignment_3_dataset.xlsx")
 data <- read_excel(path, sheet=1)
 ```
@@ -295,17 +298,42 @@ simple_model %>%
 
 ##### The adjusted coefficient of determination for the simpler model is 0.069 which means that the model poorly fits the used data, which means it does not explain the variance in the pain variable well.
 
-##### getting the required model diagnostic values for the updated complex model
+##### Getting the required model diagnostic values for the updated complex model
 summary(complex_model)
 complex_model %>%
   glance()
 
-##### For the complex model, the adjusted coefficient of determination is 0.321 which means the model explains 32.1% of the variance in the predicted value, and since the adjusted coefficient of determination is similar to the ordinary coefficient of determination (R^2 = 0.352), the model is a good fit. 
+##### For the complex model, the adjusted coefficient of determination is 0.321 which means the model explains 32.1% of the variance in the predicted value, and since the adjusted coefficient of determination is similar to the ordinary coefficient of determination (R^2 = 0.352), the model is a good fit. The F-statistic of the model is 11.62 (the degrees of freedom are 7 and 150), with a p value of 9.351e-12, which is approximately 0.00000000001, that means that the model has a high statistical significance, it significantly differs from the null model.
+
+##### Displaying the unstandardized regression coefficients (B), the p values, the 95% confidence intervals, and the standardized regression coefficients (beta)
+coefs_table <- tidy(complex_model2, conf.int = TRUE)
+coefs_table$beta <- coefficients(lm.beta(complex_model2))
+
+coefs_table %>%
+  select(term, estimate, p.value, conf.low, conf.high, beta)
+
+##### The regression equation of the complex model is:
+"Y = 1.945 - 0.034 * age + 0.316 * sexmale - 0.013 * STAI_trait + 0.083 * pain_cat - 0.136 * mindfulness + 0.543 * cortisol_serum"
+
 ```
 
 Compare the two models.
 
 ```{r}
+##### Getting the relevant information about both models
+simple_model %>%
+  glance()
 
+summary (simple_model)
+
+complex_model2 %>%
+  glance()
+
+summary(complex_model2)
+
+##### Comparing the simple model and the finalised complex model using AIC and the likelihood ratio test's F-statistic and p value
+anova(simple_model, complex_model2)
+
+##### Based on the likelihood ratio test (F = 14.695, p < 0.001) there is a significant difference between the two models, which based on the adjusted regression coefficient values is that the final version of the complex model explains significantly higher amount of variance than the simple model. The AIC values also support the complex model, since the AIC of the complex model is 529, whereas the AIC of the simple model is 572, and a lower AIC means a better model. Overall we can say that adding the STAI, pain catastrophizing, mindfulness, and cortisol prdeictors improved the model predicting postoperative pain.
 ```
 
