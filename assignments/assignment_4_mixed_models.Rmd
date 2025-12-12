@@ -58,7 +58,18 @@ Compare the model coefficients and the confidence intervals observed in this ass
 Read the datasets used in this assignment. Pay attention to the extensions of the datafiles.
 
 ```{r}
+### Loading required packages.
+library(haven)
+library(here)
+library(broom.mixed)
+library(lme4)
+library(lmerTest)
+library(ggfortify)
+library(performance)
 
+### Importing data.
+dataA <- read_sav(here("data", "assignment_4_dataset_A.sav"))
+dataB <- read_sav(here("data", "assignment_4_dataset_B.sav"))
 ```
 
 ## Exploratory data analysis
@@ -66,7 +77,33 @@ Read the datasets used in this assignment. Pay attention to the extensions of th
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+### Getting a summary of the variables in the A dataset.
+summary(dataA)
 
+### Checking the values of the `sex` variable.
+table(dataA$sex)
+
+### Checking the distribution of the numeric variables that are used in the complex model.
+ggplot(dataA, aes(pain)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(age)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(STAI_trait)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(pain_cat)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(cortisol_serum)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(cortisol_saliva)) +
+  geom_histogram(bins=10)
+
+ggplot(data, aes(mindfulness)) +
+  geom_histogram(bins=10)
 ```
 
 ## Correct coding errors
@@ -74,6 +111,56 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
-
+### The EDA revealed that the `sex` variable contained a `Male` value instead of the correct `male` form, so the two factor levels were collapsed into
+dataA <- dataA %>%
+  mutate(sex = factor(sex)) %>%
+  mutate(sex = fct_collapse(sex, male = c("male", "Male")))
 ```
 
+## Model diagnostics
+```{r}
+### Building the model.
+model1 <- lmer(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + (1 | hospital), data = dataA)
+
+### Checking for outliers in the model
+#### Checking the observations with the highest leverage.
+model1 %>%
+  augment() %>%
+  arrange(desc(.hat)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum, -hospital) %>%
+  head()
+
+#### Checking the observations with the highest Cook's distance.
+model1 %>%
+  augment() %>%
+  arrange(desc(.cooksd)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum, -hospital) %>%
+  head()
+
+### Based on the top `.hat` and `.cooksd` values, there are no observations that would have to be categorized as outliers, so no observations were removed fro the data.
+
+### Checking the normality assuption for the distirbution of the residuals.
+qqnorm(resid(model1))
+
+### Based on the Q-Q plot the residuals are distributed normally.
+
+### Checking the linearity assumption by plotting the residuals vs. the fitted values.
+resid_vs_fitted_plot <- ggplot(dataA, aes(fitted(model1), resid(model1))) +
+  geom_point() +
+  geom_smooth(se = FALSE) +
+  geom_hline(yintercept = 0)
+
+resid_vs_fitted_plot
+
+### Based on the plot, the linearity assumption stands, since the trendline of the plot follows the y=0 line nicely.
+```
+## Report
+```{r}
+coefs_table <- tidy(model1, conf.int = TRUE) %>%
+  filter(effect == "fixed")
+
+coefs_table %>%
+  select(-group)
+
+
+```

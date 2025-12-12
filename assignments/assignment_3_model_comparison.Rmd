@@ -117,7 +117,7 @@ If you find values in the dataset during the EDA, that are not correct based on 
 data$mindfulness > 6
 
 ##### the condition is only true in the case of one observation, observation 49, so I removed that row
-data <- data%>%
+data <- data %>%
   filter(mindfulness <= 6) %>%
   droplevels()
 
@@ -136,14 +136,11 @@ data <- data %>%
 ##### In the table showing how many observations are from the 2 sexes it is visible that for one observation the value of sex is woman instead of female, so I turned the character variable into a factor variable and fixed the issue.
 data <- data %>%
   mutate(sex = factor(sex)) %>%
-  mutate(sex = fct_collapse(sex, female = c("female", "woman"))) %>%
-  droplevels()
+  mutate(sex = fct_collapse(sex, female = c("female", "woman")))
 
 ##### Since some observations had to be deleted, the EDA was reran.
 ##### Getting a summary of all the variables in the dataset.
 summary(data)
-
-str(data)
 
 ##### checking the distribution of the numeric variables that are used in the complex model
 ggplot(data, aes(pain)) +
@@ -257,16 +254,17 @@ complex_model2 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + co
 complex_model2 %>%
   augment() %>%
   arrange(desc(.hat)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum) %>%
   head()
 
 ##### Checking the observations with the highest Cook's distance
 complex_model2 %>%
   augment() %>%
   arrange(desc(.cooksd)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum) %>%
   head()
 
 ##### Based on the Cook's distance and leverage values the updated model has no influential or high leverage outliers that would have to be removed.
-
 ```
 
 #### Checking assumptions of the updated model
@@ -337,10 +335,11 @@ coefs_table$beta <- coefficients(lm.beta(complex_model2))
 coefs_table %>%
   select(term, estimate, p.value, conf.low, conf.high, beta)
 
-##### The regression equation of the complex model is:
-"Y = 1.945 - 0.034 * age + 0.316 * sexmale - 0.013 * STAI_trait + 0.083 * pain_cat - 0.136 * mindfulness + 0.543 * cortisol_serum"
-
 ```
+
+Writing the regression equation:
+
+Y = 1.945 - 0.034 * age + 0.316 * sexmale - 0.013 * STAI_trait + 0.083 * pain_cat - 0.136 * mindfulness + 0.543 * cortisol_serum
 
 Compare the two models.
 
