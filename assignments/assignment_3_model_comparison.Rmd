@@ -62,6 +62,7 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 ##### Loading the required packages for the assignment.
 library(tidyverse)
 library(readxl)
+library(here)
 library(lme4)
 library(broom)
 library(ggfortify)
@@ -69,7 +70,7 @@ library(car)
 library(lm.beta)
 
 ##### Loading the data.
-data <- read_excel(file.path("assignment_3_dataset.xlsx"))
+data <- read_excel(here("data", "assignment_3_dataset.xlsx"))
 ```
 
 ## Data and model diagnostics 

@@ -517,6 +517,9 @@ library(tidyverse)</code></pre>
 ## ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
 <pre class="r"><code>library(readxl)</code></pre>
 <pre><code>## Warning: a(z) &#39;readxl&#39; csomag az R 4.5.2 verziójával lett fordítva</code></pre>
+<pre class="r"><code>library(here)</code></pre>
+<pre><code>## Warning: a(z) &#39;here&#39; csomag az R 4.5.2 verziójával lett fordítva</code></pre>
+<pre><code>## here() starts at C:/Users/Becker/Documents/r_adatelemzes/ujra/elte-ppk-r-course-Fall-2025</code></pre>
 <pre class="r"><code>library(lme4)</code></pre>
 <pre><code>## Warning: a(z) &#39;lme4&#39; csomag az R 4.5.2 verziójával lett fordítva</code></pre>
 <pre><code>## A szükséges csomag betöltődik: Matrix
@@ -547,7 +550,7 @@ library(tidyverse)</code></pre>
 <pre class="r"><code>library(lm.beta)</code></pre>
 <pre><code>## Warning: a(z) &#39;lm.beta&#39; csomag az R 4.5.2 verziójával lett fordítva</code></pre>
 <pre class="r"><code>##### Loading the data.
-data &lt;- read_excel(file.path(&quot;assignment_3_dataset.xlsx&quot;))</code></pre>
+data &lt;- read_excel(here(&quot;data&quot;, &quot;assignment_3_dataset.xlsx&quot;))</code></pre>
 </div>
 <div id="data-and-model-diagnostics" class="section level2">
 <h2>Data and model diagnostics</h2>
