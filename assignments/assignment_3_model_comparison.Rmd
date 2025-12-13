@@ -61,7 +61,9 @@ library(readr)
 library(dplyr)
 library(stringr)
 library(readxl)
-
+library(lmtest)
+library(car)
+library(lm.beta)
 ```
 
 ## Read the data
@@ -117,7 +119,8 @@ plot(cooksd, type = "h", main = "Cook's Distance", ylab = "Cook's distance")
 abline(h = 4/length(cooksd), col = "red", lty = 2)
 
 influential <- which(cooksd > 4/length(cooksd))
-influential #
+influential #The following observations were influental: 55  81  98 105 106 107 110 126 134 138 149 156 
+ 54  80  97 104 105 106 109 125 133 137 148 155. 
 ```
 
 #### Checking assumptions
@@ -125,19 +128,21 @@ influential #
 Check the normality assumption.
 
 ```{r}
-
+shapiro.test(residuals(complex_model)) #Shapiro-Wilk test revealed no significant (p = 0.8206) deviation from normality
 ```
 
 Check the linearity assumption.
 
 ```{r}
-
+plot(complex_model, which = 1) #Based on visual inspection the model seemed approximately linear with no systematic pattern.
+resettest(complex_model) #This was supported by by the RESET test (p = 0.1955), which indicated no evidence of deviation from linearity.
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
-
+plot(complex_model, which = 1) #Based on visual inspection it seemed that the spread of the residuals appeared constant, indicating that the homoscedasticity assumption was met.
+bptest(complex_model) #The homoscedasticity assumption was met, as indicated by the non-significant Breusch–Pagan test (p = 0.4587)
 ```
 
 Check the multicollinearity assumption.
@@ -149,7 +154,9 @@ https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
 ```{r}
-
+vif(complex_model) #Test suggests that linearity is not ideal for cortisol_serum (VIF 5.988) and cortisol_saliva () predictors.
+crPlot(complex_model, "cortisol_serum") #Plots show only minor deviation at lower ends of predictor range.
+crPlot(complex_model, "cortisol_saliva") #Removal of these predictors could provide a better regressional model
 ```
 
 ### Making decision based on model diagnostics
@@ -157,13 +164,19 @@ http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
-
+updated_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness, data = pain_clean) #New model without cortisol_serum and cortisol_saliva predictors.
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
+cooksd_2 <- cooks.distance(updated_model)
 
+plot(cooksd_2, type = "h", main = "Cook's Distance", ylab = "Cook's distance")
+abline(h = 4/length(cooksd_2), col = "red", lty = 2)
+
+influential_2 <- which(cooksd_2 > 4/length(cooksd_2))
+influential_2 
 ```
 
 #### Checking assumptions of the updated model
@@ -171,25 +184,27 @@ If based on the assumption tests you decide to drop a predictor variable you sho
 Normality assumption
 
 ```{r}
-
+shapiro.test(residuals(updated_model)) #Shapiro-Wilk test revealed no significant (p = 0.9606) deviation from normality. 
 ```
 
 Linearity assumption
 
 ```{r}
-
+plot(updated_model, which = 1) #Based on visual inspection the model seemed approximately linear with no systematic pattern.
+resettest(updated_model) #This was supported by by the RESET test (p = 0.8239), which revealed strong linearity, better than the previous model. 
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
-
+plot(updated_model, which = 1) #Based on visual inspection it seemed that the spread of the residuals appeared constant, indicating that the homoscedasticity assumption was met.
+bptest(updated_model) #The homoscedasticity assumption was met, as indicated by the non-significant Breusch–Pagan test (p = 0.0617)
 ```
 
 Multicollinearity assumption
 
 ```{r}
-
+vif(updated_model) #All VIF values were well below the recommended thresholds (< 3), indicating no multicollinearity
 ```
 
 ## Model comparison
@@ -197,18 +212,38 @@ Multicollinearity assumption
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
+simple_model <- lm(pain ~ age + sex, data = pain_clean)
+summary(simple_model)
+summary(simple_model)$adj.r.squared
+confint(simple_model)
+lm.beta::lm.beta(simple_model)
 
+#The simple linear regression model predicting postoperative pain from age and sex (F(2, 155) = 6.77) was statistically significant (p = .0015)
+#The model explained approximately 6.8% of the variance in postoperative pain (Adj. R² = .068)
+#Age was a significant negative predictor of postoperative pain, as older participants reported lower pain levels (B = –0.09, β = –0.28, p < .001). Sex did not significantly predict pain (p = .695).
+#Pain = 8.584 − 0.0866(age) − 0.0921(sex)
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
-
+summary(updated_model)
+summary(updated_model)$adj.r.squared
+confint(updated_model)
+lm.beta::lm.beta(updated_model)
+#The updated model significantly predicted postoperative pain (F(5, 152) = 10.98, p < .001)
+#The final model explained approximately 24.1% of the variance (Adj. R² = 0.241)
+#Age remained a significant negative predictor (B = –0.07, β = –0.22, p = .005). Pain catastrophizing was also a significant positive predictor (B = 0.062, β = 0.30, p = .002), meaning individuals with higher catastrophizing scores reported more pain.
+#Pain = 4.6866 − 0.0664(age) − 0.2161(sex) + 0.0268(STAI) + 0.0617(pain_cat) − 0.2029(mindfulness)
 ```
 
 Compare the two models.
 
 ```{r}
-
+AIC(simple_model, updated_model)
+anova(simple_model, updated_model)
+#The updated model (AIC = 545.11) showed a substantially better fit compared to the simple model (AIC = 574.62).
+#A likelihood ratio test confirmed that the updated model explained significantly more variance in postoperative pain than the simple model (F(3, 152) = 12.77, p < .001)
+#These results indicate that adding psychological predictors (STAI_trait, pain_cat, mindfulness) significantly improves the prediction of postoperative pain beyond age and sex alone.
 ```
 
