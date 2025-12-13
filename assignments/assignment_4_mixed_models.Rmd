@@ -1,5 +1,5 @@
 ---
-title: "Assignment 5: Mixed models"
+title: "Assignment 4: Mixed models"
 author: "Marton Kovacs / Zoltan Kekecs"
 output: html_document
 editor_options: 
@@ -9,6 +9,9 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+library(lme4)        
+library(lmerTest)    
+library(performance) 
 ```
 
 # Introduction
@@ -59,6 +62,28 @@ Read the datasets used in this assignment. Pay attention to the extensions of th
 
 ```{r}
 
+
+setwd("/Users/cserniboglarka/Desktop/EGYETEM/PHD/kurzusok/stat_R/assignment-/data")
+
+library(haven)
+
+
+data_A <- read_sav("assignment_4_dataset_A.sav")
+data_B <- read_sav("assignment_4_dataset_B.sav")
+
+head(data_A)
+head(data_B)
+str(data_A)
+str(data_B)
+
+# Converting hospital variable to factor
+data_A$hospital <- as.factor(data_A$hospital)
+data_B$hospital <- as.factor(data_B$hospital)
+
+#checking
+str(data_A$hospital)
+str(data_B$hospital)
+
 ```
 
 ## Exploratory data analysis
@@ -67,6 +92,21 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
 
+library(lme4)
+library(lmerTest)  # for p-values
+library(performance)  # for R2
+
+
+mixed_model_A <- lmer(
+  pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + (1 | hospital),
+  data = data_A
+)
+
+
+summary(mixed_model_A)
+
+r2(mixed_model_A)
+
 ```
 
 ## Correct coding errors
@@ -74,6 +114,169 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+data_A$sex <- factor(data_A$sex)
+levels(data_A$sex)
+
+data_A$sex <- factor(tolower(data_A$sex))
+levels(data_A$sex)
+
+data_B$sex <- factor(tolower(data_B$sex))
+levels(data_B$sex)
+
+# refitting:
+library(lme4)
+library(lmerTest)   # for p-values
+library(performance) # for marginal & conditional R2
+
+# Fitting random intercept model on data_A
+mixed_model_A <- lmer(
+  pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + (1 | hospital),
+  data = data_A
+)
+
+# Viewing the summary of fixed effects
+summary(mixed_model_A)
+
+# Computing marginal and conditional R²
+r2(mixed_model_A)
+
+# Extracting fixed effect coefficients
+fixed_coefs <- fixef(mixed_model_A)
+
+# Computing predicted pain in data_B (ignoring random effects)
+data_B$predicted_pain <- fixed_coefs["(Intercept)"] +
+  fixed_coefs["age"] * data_B$age +
+  fixed_coefs["sexmale"] * ifelse(data_B$sex == "male", 1, 0) +
+  fixed_coefs["STAI_trait"] * data_B$STAI_trait +
+  fixed_coefs["pain_cat"] * data_B$pain_cat +
+  fixed_coefs["mindfulness"] * data_B$mindfulness +
+  fixed_coefs["cortisol_serum"] * data_B$cortisol_serum
+
+head(data_B[, c("pain", "predicted_pain")])
+
+# Residual sum of squares
+RSS <- sum((data_B$pain - data_B$predicted_pain)^2)
+
+# Total sum of squares
+TSS <- sum((data_B$pain - mean(data_B$pain))^2)
+
+# Observed R²
+R2_B <- 1 - RSS/TSS
+R2_B
+
+
+```
+
+```{r}
+
+library(broom.mixed)
+
+# coefficients and 95% CI
+fixed_effects_table <- broom.mixed::tidy(mixed_model_A, effects = "fixed", conf.int = TRUE)
+
+# View table
+fixed_effects_table
+
+library(tidyverse)
+library(dplyr)
+fixed_effects_table <- fixed_effects_table %>%
+  mutate(across(c(estimate, std.error, conf.low, conf.high), round, 3))
+fixed_effects_table
+
+# Random effects variance
+variance_components <- as.data.frame(VarCorr(mixed_model_A))
+variance_components <- variance_components[, c("grp", "vcov")]
+names(variance_components) <- c("Component", "Variance")
+variance_components
+
+library(performance)
+
+r2_values <- performance::r2(mixed_model_A)
+r2_values
+
+# Computing RSS and TSS
+RSS <- sum((data_B$pain - data_B$predicted_pain)^2)
+TSS <- sum((data_B$pain - mean(data_B$pain))^2)
+R2_B <- 1 - RSS/TSS
+R2_B
+
+
+```
+
+```{r}
+# 
+
+fixed_coefs <- summary(mixed_model_A)$coefficients
+
+fixed_effects_table <- data.frame(
+Predictor = rownames(fixed_coefs),
+Estimate = round(fixed_coefs[, "Estimate"], 3),
+Std_Error = round(fixed_coefs[, "Std. Error"], 3),
+t_value = round(fixed_coefs[, "t value"], 2),
+p_value = signif(fixed_coefs[, "Pr(>|t|)"], 3)
+)
+
+# Add 95% confidence intervals
+
+fixed_effects_table$CI_Lower <- round(fixed_effects_table$Estimate - 1.96 * fixed_effects_table$Std_Error, 3)
+fixed_effects_table$CI_Upper <- round(fixed_effects_table$Estimate + 1.96 * fixed_effects_table$Std_Error, 3)
+
+fixed_effects_table
+
+# Fixed Effects Table
+
+fixed_coefs <- summary(mixed_model_A)$coefficients
+
+fixed_effects_table <- data.frame(
+Predictor = rownames(fixed_coefs),
+Estimate = round(fixed_coefs[, "Estimate"], 3),
+Std_Error = round(fixed_coefs[, "Std. Error"], 3),
+t_value = round(fixed_coefs[, "t value"], 2),
+p_value = signif(fixed_coefs[, "Pr(>|t|)"], 3)
+)
+
+# Adding 95% confidence intervals
+
+fixed_effects_table$CI_Lower <- round(fixed_effects_table$Estimate - 1.96 * fixed_effects_table$Std_Error, 3)
+fixed_effects_table$CI_Upper <- round(fixed_effects_table$Estimate + 1.96 * fixed_effects_table$Std_Error, 3)
+
+fixed_effects_table
+
+# Random Effects Table 
+
+random_effects <- as.data.frame(VarCorr(mixed_model_A))
+random_effects_table <- data.frame(
+Group = random_effects$grp,
+Term = random_effects$var1,
+Variance = round(random_effects$vcov, 3),
+Std_Dev = round(random_effects$sdcor, 3)
+)
+random_effects_table
+
+# R2 values
+
+r2_values <- r2(mixed_model_A)
+r2_table <- data.frame(
+Type = c("Marginal R2 (fixed effects only)", "Conditional R2 (fixed + random effects)"),
+R2 = round(c(r2_values$R2_marginal, r2_values$R2_conditional), 3)
+)
+r2_table
+
+# Predicted R2 on data_B
+
+data_B$predicted_pain <- fixed_coefs["(Intercept)","Estimate"] +
+fixed_coefs["age","Estimate"] * data_B$age +
+fixed_coefs["sexmale","Estimate"] * ifelse(data_B$sex == "male", 1, 0) +
+fixed_coefs["STAI_trait","Estimate"] * data_B$STAI_trait +
+fixed_coefs["pain_cat","Estimate"] * data_B$pain_cat +
+fixed_coefs["mindfulness","Estimate"] * data_B$mindfulness +
+fixed_coefs["cortisol_serum","Estimate"] * data_B$cortisol_serum
+
+RSS <- sum((data_B$pain - data_B$predicted_pain)^2)
+TSS <- sum((data_B$pain - mean(data_B$pain))^2)
+R2_B <- round(1 - RSS/TSS, 3)
+R2_B
+
 
 ```
 

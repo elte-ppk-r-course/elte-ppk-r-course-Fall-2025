@@ -20,6 +20,9 @@ You will have to create 3 plots based on the datasets and instructions detailed 
 knitr::opts_chunk$set(echo = FALSE)
 library(tidyverse)
 library(tidytuesdayR)
+library(forcats)
+library(viridis)
+library(scales)
 ```
 
 ## Task 1: Climbing expeditions
@@ -31,6 +34,27 @@ The 2020-09-22 TidyTueday datasets are about climbing expeditions. From the thre
 -   The bar colors use the viridis palette and light theme.
 
 ```{r}
+data_2020 <- tt_load("2020-09-22")
+expeditions <- data_2020$expeditions
+
+exp_plot <- expeditions %>%
+filter(!is.na(peak_name)) %>%
+mutate(
+peak_fct = fct_lump(peak_name, n = 15),
+peak_fct = fct_reorder(peak_fct, peak_name, .fun = length)
+) %>%
+filter(peak_fct != "Other")
+
+ggplot(exp_plot, aes(x = peak_fct, fill = season)) +
+geom_bar() +
+coord_flip() +
+scale_fill_viridis_d() +
+labs(
+title = "The 15 most popular peaks stacked by season of expedition",
+x = NULL, y = "Number of expeditions"
+) +
+theme_light() +
+theme(plot.title = element_text(size = 16, hjust = 0.5))
 
 ```
 
@@ -45,6 +69,25 @@ Notes:
 -   The line size is 1.2, the colors are from the brewer "Dark2" palette. The theme is set to minimal.
 
 ```{r}
+data_2019 <- tt_load("2019-02-19")
+phd <- data_2019$phd_by_field
+
+phd_sum <- phd %>%
+group_by(year, broad_field) %>%
+summarise(n_phd = sum(n_phds, na.rm = TRUE), .groups = "drop")
+
+ggplot(phd_sum, aes(x = year, y = n_phd, color = broad_field)) +
+geom_line(linewidth = 1.2) +
+scale_color_brewer(palette = "Dark2") +
+scale_x_continuous(breaks = pretty_breaks()) +
+scale_y_continuous(labels = comma_format()) +
+labs(
+title = "Number of awarded Ph.D.-s in the US by year",
+x = NULL, y = NULL,
+color = "Broad field"
+) +
+theme_minimal() +
+theme(plot.title = element_text(size = 16, hjust = 0.5))
 
 ```
 
@@ -59,5 +102,46 @@ Notes:
 -   The point size is 2, . The theme is set to light.
 
 ```{r}
+#Task3
+data_comm <- tidytuesdayR::tt_load("2019-11-05")
+commute <- data_comm$commute
+
+commute_plot_data <- commute %>%
+  group_by(state, state_region, state_abb, mode) %>%
+  summarise(total = sum(n), .groups = "drop") %>%
+  pivot_wider(names_from = mode, values_from = total)
+
+commute_plot_data <- commute_plot_data %>%
+  mutate(
+    Bike = ifelse(Bike == 0, NA, Bike),
+    Walk = ifelse(Walk == 0, NA, Walk)
+  )
+
+commute_plot_data <- commute_plot_data %>% drop_na(Bike, Walk)
+
+commute_plot_data <- commute_plot_data %>%
+  mutate(state_region = factor(state_region,
+                               levels = c("North Central", "Northeast", "South", "West", NA)))
+
+# Plotting
+ggplot(commute_plot_data, aes(x = Walk, y = Bike, color = state_region)) +
+  geom_point(size = 2) +
+  geom_text(aes(label = state_abb), vjust = -0.5, size = 3) +  # add state abbreviation labels
+  scale_color_manual(values = c(
+    "North Central" = "#1b9e77",
+    "Northeast" = "#d95f02",
+    "South" = "#7570b3",
+    "West" = "#e7298a",
+    "NA" = "grey50"
+  )) +
+  scale_x_log10(labels = scales::comma_format()) +
+  scale_y_log10(labels = scales::comma_format()) +
+  labs(
+    x = "Number of ppl walking to work (log N)",
+    y = "Number of ppl biking to work (log N)",
+    color = "State Region",
+    title = "Number of people walking vs. biking to work in each USA state"
+  ) +
+  theme_light()
 
 ```
