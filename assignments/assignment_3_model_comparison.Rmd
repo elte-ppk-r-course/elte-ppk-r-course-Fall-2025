@@ -59,6 +59,28 @@ In your discussion of the findings, briefly interpret the results of the above a
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
 ```{r}
+getwd()
+
+# Loading packages
+library(tidyverse)
+library(readxl)
+library(psych)
+library(car)
+library(lmtest)
+library(broom)
+library(lm.beta)
+
+# Reading Excel file
+
+library(readxl)
+data <- read_excel("/Users/cserniboglarka/Desktop/EGYETEM/PHD/kurzusok/stat_R/assignment-/data/assignment_3_dataset.xlsx")
+head(data)
+
+
+# Quick look
+head(data)
+str(data)
+summary(data)
 
 ```
 
@@ -69,6 +91,17 @@ Read the dataset used in this assignment. Pay attention to the extension of the 
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+# Descriptive statistics
+describe(data)
+table(data$sex)
+
+# Correcting coding errors
+data$pain[data$pain < 0 | data$pain > 10] <- NA
+data$STAI_trait[data$STAI_trait < 20 | data$STAI_trait > 80] <- NA
+data$pain_cat[data$pain_cat < 0 | data$pain_cat > 52] <- NA
+data$mindfulness[data$mindfulness < 1 | data$mindfulness > 6] <- NA
+data$cortisol_serum[data$cortisol_serum < 0] <- NA
+data$cortisol_saliva[data$cortisol_saliva < 0] <- NA
 
 ```
 
@@ -77,6 +110,8 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+data$sex[data$sex == "woman"] <- "female"
+table(data$sex)  # check it
 
 ```
 
@@ -86,7 +121,12 @@ If you find values in the dataset during the EDA, that are not correct based on 
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
 ```{r}
+# Building the more complex model
+complex_model <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + cortisol_saliva, 
+                    data = data)
 
+# Viewing the summary of the model
+summary(complex_model)
 ```
 
 #### Checking for influential outliers
@@ -94,7 +134,21 @@ In order to test the more complex model for outliers and to test the assumptions
 Check for outlier values in the model.
 
 ```{r}
+# Calculating Cook's distance
+cooksd <- cooks.distance(complex_model)
 
+# Plot Cook's distance
+plot(cooksd, type="h", main="Cook's Distance", ylab="Cook's distance")
+abline(h = 4/(nrow(data) - length(complex_model$coefficients) - 2), col="red")  # common cutoff
+
+# Finding observations above the cutoff
+cutoff <- 4 / (nrow(data) - length(complex_model$coefficients) - 2)
+outliers <- which(cooksd > cutoff)
+outliers
+
+data[outliers, ]
+
+#I checked Cook’s distance, identified 10 potential influential points, but they are all realistic, so I retained them.
 ```
 
 #### Checking assumptions
@@ -102,18 +156,38 @@ Check for outlier values in the model.
 Check the normality assumption.
 
 ```{r}
+# Extracting residuals from the complex model
+res <- residuals(complex_model)
+
+# 1. Histogram of residuals
+hist(res, main="Histogram of residuals", xlab="Residuals", col="lightblue", breaks=15)
+
+# 2. Q-Q plot of residuals
+qqnorm(res)
+qqline(res, col = "red")
+
+# 3. Shapiro-Wilk test for normality
+shapiro.test(res)
 
 ```
 
 Check the linearity assumption.
 
 ```{r}
+# Linearity: Residuals vs Fitted plot
+plot(complex_model, which = 1)  # Residuals vs Fitted
+library(car)
+
+# Component + Residual plots for each predictor
+crPlots(complex_model)
 
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
+# Homoscedasticity: Scale-Location plot
+plot(complex_model, which = 3)  # Residuals vs Fitted (square root standardized residuals)
 
 ```
 
@@ -126,6 +200,10 @@ https://statisticalhorizons.com/multicollinearity
 http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
 
 ```{r}
+library(car)
+
+# Checking vif
+vif(complex_model)
 
 ```
 
@@ -134,12 +212,32 @@ http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
+# Rebuilding model without cortisol_saliva
+complex_model_final <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, 
+                          data = data)
+
+# Checking summary and VIF
+summary(complex_model_final)
+vif(complex_model_final)
 
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
+# Cook's distance
+cooksd_final <- cooks.distance(complex_model_final)
+
+# Plot Cook's distance
+plot(cooksd_final, type="h", main="Cook's Distance (Final Model)", ylab="Cook's distance")
+abline(h = 4/(nrow(data) - length(complex_model_final$coefficients) - 2), col="red")
+
+# Identifying points above cutoff
+cutoff_final <- 4 / (nrow(data) - length(complex_model_final$coefficients) - 2)
+outliers_final <- which(cooksd_final > cutoff_final)
+outliers_final
+
+data[outliers_final, ]
 
 ```
 
@@ -148,25 +246,44 @@ If based on the assumption tests you decide to drop a predictor variable you sho
 Normality assumption
 
 ```{r}
+# Extracting residuals from the final model
+res_final <- residuals(complex_model_final)
+
+# 1. Histogram of residuals
+hist(res_final, main="Histogram of Residuals (Final Model)", xlab="Residuals", col="lightblue", breaks=15)
+
+# 2. Q-Q plot of residuals
+qqnorm(res_final)
+qqline(res_final, col = "red")
+
+# 3. Shapiro-Wilk test for normality
+shapiro.test(res_final)
 
 ```
 
 Linearity assumption
 
 ```{r}
+library(car)
+
+# Component + Residual plots for each predictor
+crPlots(complex_model_final)
 
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
+# Scale-Location plot for homoscedasticity
+plot(complex_model_final, which = 3)  # Residuals vs Fitted (square root standardized residuals)
 
 ```
 
 Multicollinearity assumption
 
 ```{r}
-
+# Checking Variance Inflation Factor (VIF)
+vif(complex_model)
 ```
 
 ## Model comparison
@@ -174,18 +291,45 @@ Multicollinearity assumption
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
+# Identifying rows with complete data for all predictors in the complex model
+rows_used <- complete.cases(data[, c("pain", "age", "sex", "STAI_trait", "pain_cat", "mindfulness", "cortisol_serum")])
+
+# Refitting simple model on the same subset
+simple_model_matched <- lm(pain ~ age + sex, data = data[rows_used, ])
+
+# Viewing summary
+summary(simple_model_matched)
+
+# Standardized coefficients
+library(lm.beta)
+lm.beta(simple_model_matched)
 
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
+# Refitting complex model on same subset
+complex_model_matched <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, 
+                            data = data[rows_used, ])
+
+# Viewing summary
+summary(complex_model_matched)
+
+# Standardized coefficients
+lm.beta(complex_model_matched)
+
 
 ```
 
 Compare the two models.
 
 ```{r}
+# F-test / likelihood ratio test
+anova(simple_model_matched, complex_model_matched)
+
+# Comparing AIC
+AIC(simple_model_matched, complex_model_matched)
 
 ```
 
