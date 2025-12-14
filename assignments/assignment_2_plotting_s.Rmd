@@ -31,7 +31,38 @@ The 2020-09-22 TidyTueday datasets are about climbing expeditions. From the thre
 -   The bar colors use the viridis palette and light theme.
 
 ```{r}
+library(tidyverse)
+# Download the relevant weekly data
+tuesdata <- tidytuesdayR::tt_load('2020-09-22')
 
+# Selecting expeditions data
+expeditions <- tuesdata$expeditions
+
+# Selecting the 15 most common peaks
+top_peaks <- expeditions %>%
+  mutate(
+    peak_lump = forcats::fct_lump(peak_name, n = 15)
+  ) %>%
+  filter(peak_lump != "Other")
+
+# Sort by expedition number
+top_peaks <- top_peaks %>%
+  mutate(
+    peak_lump = forcats::fct_reorder(peak_lump, peak_lump, .fun = length)
+  )
+
+# Preparation of the figure
+ggplot(top_peaks, aes(x = peak_lump, fill = peak_lump)) +
+  geom_bar() +
+  coord_flip() +
+  scale_fill_viridis_d(option = "D") +
+  theme_light() +
+  labs(
+    x = "Peak",
+    y = "Number of Expeditions",
+    title = "Top 15 Most Frequent Peaks in Expeditions (TidyTuesday 2020-09-22)"
+  ) +
+  theme(legend.position = "none")
 ```
 
 ## Task 2: PhDs awarded
@@ -45,7 +76,35 @@ Notes:
 -   The line size is 1.2, the colors are from the brewer "Dark2" palette. The theme is set to minimal.
 
 ```{r}
+library(tidytuesdayR)
+library(tidyverse)
+library(scales)
+library(RColorBrewer)
 
+# Download the 2019-02-19 weekly data
+tuesdata <- tt_load('2019-02-19')
+
+# Phd_by_field data
+phd_data <- tuesdata$phd_by_field
+
+# Summarize by broad_field 
+phd_summary <- phd_data %>%
+  group_by(year, broad_field) %>%
+  summarise(phd_count = sum(n_phds, na.rm = TRUE), .groups = "drop")
+
+# Preparation of the geom line
+ggplot(phd_summary, aes(x = year, y = phd_count, color = broad_field)) +
+  geom_line(linewidth = 1.2) +
+  scale_x_continuous(breaks = scales::pretty_breaks()) +
+  scale_y_continuous(labels = scales::comma_format()) +
+  scale_color_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(
+    x = "Year",
+    y = "Number of PhDs",
+    color = "Broad Field",
+    title = "PhDs Awarded by Broad Field (TidyTuesday 2019-02-19)"
+  )
 ```
 
 ## Task 3: Commute in the US
@@ -59,5 +118,33 @@ Notes:
 -   The point size is 2, . The theme is set to light.
 
 ```{r}
+library(tidytuesdayR)
+library(tidyverse)
+library(scales)
 
+# Loading data
+tuesdata <- tt_load('2019-11-05')
+commute_data <- tuesdata$commute
+
+# Summarization and pivot_wider
+commute_summary <- commute_data %>%
+  filter(mode %in% c("Bike", "Walk")) %>%  
+  group_by(state, mode) %>%
+  summarise(n_total = sum(n, na.rm = TRUE), .groups = "drop") %>%
+  pivot_wider(names_from = mode, values_from = n_total)
+
+# Checking the column names
+colnames(commute_summary)
+
+# ggplot and geom_point
+ggplot(commute_summary, aes(x = Bike, y = Walk)) +
+  geom_point(size = 2) +
+  scale_x_log10(labels = scales::comma_format()) +
+  scale_y_log10(labels = scales::comma_format()) +
+  theme_light() +
+  labs(
+    x = "Bike Commutes",
+    y = "Walk Commutes",
+    title = "Commuting to Work by Bike or on Foot by State (TidyTuesday 2019-11-05)"
+  )
 ```

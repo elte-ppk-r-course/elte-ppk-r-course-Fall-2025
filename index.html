@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Vikár Míra" />
+
+
+<title>TidyTuesday 2025-03-11 - Pixar films</title>
+
+<script src="index_files/header-attrs-2.30/header-attrs.js"></script>
+<script src="index_files/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="index_files/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="index_files/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="index_files/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="index_files/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="index_files/navigation-1.1/tabsets.js"></script>
+<link href="index_files/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="index_files/highlightjs-9.12.0/highlight.js"></script>
+<link href="index_files/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="index_files/pagedtable-1.1/js/pagedtable.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">TidyTuesday 2025-03-11 - Pixar films</h1>
+<h4 class="author">Vikár Míra</h4>
+
+</div>
+
+
+<p>In this project, I examine data from Pixar films.<br />
+My goal is to explore data patterns (EDA) and then build, compare, and
+evaluate at least two models.<br />
+The data analysis is fully reproducible, and all code is available in
+Rmd.</p>
+<div id="load-packages" class="section level1">
+<h1>Load packages</h1>
+<pre class="r"><code># Importing the Pixar dataset directly from GitHub
+
+pixar_films &lt;- readr::read_csv(
+  &quot;https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-11/pixar_films.csv&quot;
+)
+
+public_response &lt;- readr::read_csv(
+  &quot;https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-11/public_response.csv&quot;
+)</code></pre>
+</div>
+<div id="pixar-dataset-head-and-glimpse" class="section level1">
+<h1>Pixar dataset head and glimpse</h1>
+<pre class="r"><code>head(pixar_films)</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["number"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["film"],"name":[2],"type":["chr"],"align":["left"]},{"label":["release_date"],"name":[3],"type":["date"],"align":["right"]},{"label":["run_time"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["film_rating"],"name":[5],"type":["chr"],"align":["left"]}],"data":[{"1":"1","2":"Toy Story","3":"1995-11-22","4":"81","5":"G"},{"1":"2","2":"A Bug's Life","3":"1998-11-25","4":"95","5":"G"},{"1":"3","2":"Toy Story 2","3":"1999-11-24","4":"92","5":"G"},{"1":"4","2":"Monsters, Inc.","3":"2001-11-02","4":"92","5":"G"},{"1":"5","2":"Finding Nemo","3":"2003-05-30","4":"100","5":"G"},{"1":"6","2":"The Incredibles","3":"2004-11-05","4":"115","5":"PG"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<pre class="r"><code>head(public_response)</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["film"],"name":[1],"type":["chr"],"align":["left"]},{"label":["rotten_tomatoes"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["metacritic"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["cinema_score"],"name":[4],"type":["chr"],"align":["left"]},{"label":["critics_choice"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"Toy Story","2":"100","3":"95","4":"A","5":"NA"},{"1":"A Bug's Life","2":"92","3":"77","4":"A","5":"NA"},{"1":"Toy Story 2","2":"100","3":"88","4":"A+","5":"100"},{"1":"Monsters, Inc.","2":"96","3":"79","4":"A+","5":"92"},{"1":"Finding Nemo","2":"99","3":"90","4":"A+","5":"97"},{"1":"The Incredibles","2":"97","3":"90","4":"A+","5":"88"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<pre class="r"><code>knitr::kable(head(pixar_films))</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">number</th>
+<th align="left">film</th>
+<th align="left">release_date</th>
+<th align="right">run_time</th>
+<th align="left">film_rating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">Toy Story</td>
+<td align="left">1995-11-22</td>
+<td align="right">81</td>
+<td align="left">G</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">A Bug’s Life</td>
+<td align="left">1998-11-25</td>
+<td align="right">95</td>
+<td align="left">G</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">Toy Story 2</td>
+<td align="left">1999-11-24</td>
+<td align="right">92</td>
+<td align="left">G</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">Monsters, Inc.</td>
+<td align="left">2001-11-02</td>
+<td align="right">92</td>
+<td align="left">G</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">Finding Nemo</td>
+<td align="left">2003-05-30</td>
+<td align="right">100</td>
+<td align="left">G</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">The Incredibles</td>
+<td align="left">2004-11-05</td>
+<td align="right">115</td>
+<td align="left">PG</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>knitr::kable(head(public_response))</code></pre>
+<table>
+<colgroup>
+<col width="22%" />
+<col width="22%" />
+<col width="15%" />
+<col width="18%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">film</th>
+<th align="right">rotten_tomatoes</th>
+<th align="right">metacritic</th>
+<th align="left">cinema_score</th>
+<th align="right">critics_choice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Toy Story</td>
+<td align="right">100</td>
+<td align="right">95</td>
+<td align="left">A</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">A Bug’s Life</td>
+<td align="right">92</td>
+<td align="right">77</td>
+<td align="left">A</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">Toy Story 2</td>
+<td align="right">100</td>
+<td align="right">88</td>
+<td align="left">A+</td>
+<td align="right">100</td>
+</tr>
+<tr class="even">
+<td align="left">Monsters, Inc.</td>
+<td align="right">96</td>
+<td align="right">79</td>
+<td align="left">A+</td>
+<td align="right">92</td>
+</tr>
+<tr class="odd">
+<td align="left">Finding Nemo</td>
+<td align="right">99</td>
+<td align="right">90</td>
+<td align="left">A+</td>
+<td align="right">97</td>
+</tr>
+<tr class="even">
+<td align="left">The Incredibles</td>
+<td align="right">97</td>
+<td align="right">90</td>
+<td align="left">A+</td>
+<td align="right">88</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>glimpse(pixar_films)</code></pre>
+<pre><code>## Rows: 27
+## Columns: 5
+## $ number       &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2…
+## $ film         &lt;chr&gt; &quot;Toy Story&quot;, &quot;A Bug&#39;s Life&quot;, &quot;Toy Story 2&quot;, &quot;Monsters, Inc.&quot;, &quot;Findi…
+## $ release_date &lt;date&gt; 1995-11-22, 1998-11-25, 1999-11-24, 2001-11-02, 2003-05-30, 2004-11…
+## $ run_time     &lt;dbl&gt; 81, 95, 92, 92, 100, 115, 117, 111, 98, 96, 103, 106, 93, 104, 95, 9…
+## $ film_rating  &lt;chr&gt; &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, …</code></pre>
+<pre class="r"><code>glimpse(public_response)</code></pre>
+<pre><code>## Rows: 24
+## Columns: 5
+## $ film            &lt;chr&gt; &quot;Toy Story&quot;, &quot;A Bug&#39;s Life&quot;, &quot;Toy Story 2&quot;, &quot;Monsters, Inc.&quot;, &quot;Fi…
+## $ rotten_tomatoes &lt;dbl&gt; 100, 92, 100, 96, 99, 97, 74, 96, 95, 98, 98, 40, 78, 80, 98, 76,…
+## $ metacritic      &lt;dbl&gt; 95, 77, 88, 79, 90, 90, 73, 96, 95, 88, 92, 57, 69, 65, 94, 66, 7…
+## $ cinema_score    &lt;chr&gt; &quot;A&quot;, &quot;A&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A+&quot;, &quot;A&quot;, &quot;A-&quot;,…
+## $ critics_choice  &lt;dbl&gt; NA, NA, 100, 92, 97, 88, 89, 91, 90, 95, 97, 67, 81, 79, 93, 75, …</code></pre>
+<div id="data-cleaning" class="section level2">
+<h2>1. Data cleaning</h2>
+<div id="examining-variable-types-and-missing-data"
+class="section level3">
+<h3>1.1 Examining variable types and missing data</h3>
+<pre class="r"><code>glimpse(pixar_films)</code></pre>
+<pre><code>## Rows: 27
+## Columns: 5
+## $ number       &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2…
+## $ film         &lt;chr&gt; &quot;Toy Story&quot;, &quot;A Bug&#39;s Life&quot;, &quot;Toy Story 2&quot;, &quot;Monsters, Inc.&quot;, &quot;Findi…
+## $ release_date &lt;date&gt; 1995-11-22, 1998-11-25, 1999-11-24, 2001-11-02, 2003-05-30, 2004-11…
+## $ run_time     &lt;dbl&gt; 81, 95, 92, 92, 100, 115, 117, 111, 98, 96, 103, 106, 93, 104, 95, 9…
+## $ film_rating  &lt;chr&gt; &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, &quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, &quot;G&quot;, &quot;G&quot;, &quot;PG&quot;, …</code></pre>
+<pre class="r"><code>summary(pixar_films)</code></pre>
+<pre><code>##      number         film            release_date           run_time     film_rating       
+##  Min.   : 1.0   Length:27          Min.   :1995-11-22   Min.   : 81.0   Length:27         
+##  1st Qu.: 7.5   Class :character   1st Qu.:2006-12-18   1st Qu.: 95.0   Class :character  
+##  Median :14.0   Mode  :character   Median :2013-06-21   Median :100.0   Mode  :character  
+##  Mean   :14.0                      Mean   :2012-06-15   Mean   :104.8                     
+##  3rd Qu.:20.5                      3rd Qu.:2018-12-17   3rd Qu.:106.0                     
+##  Max.   :27.0                      Max.   :2023-06-16   Max.   :155.0                     
+##                                                         NA&#39;s   :2</code></pre>
+<pre class="r"><code>glimpse(public_response)</code></pre>
+<pre><code>## Rows: 24
+## Columns: 5
+## $ film            &lt;chr&gt; &quot;Toy Story&quot;, &quot;A Bug&#39;s Life&quot;, &quot;Toy Story 2&quot;, &quot;Monsters, Inc.&quot;, &quot;Fi…
+## $ rotten_tomatoes &lt;dbl&gt; 100, 92, 100, 96, 99, 97, 74, 96, 95, 98, 98, 40, 78, 80, 98, 76,…
+## $ metacritic      &lt;dbl&gt; 95, 77, 88, 79, 90, 90, 73, 96, 95, 88, 92, 57, 69, 65, 94, 66, 7…
+## $ cinema_score    &lt;chr&gt; &quot;A&quot;, &quot;A&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A+&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A+&quot;, &quot;A&quot;, &quot;A-&quot;,…
+## $ critics_choice  &lt;dbl&gt; NA, NA, 100, 92, 97, 88, 89, 91, 90, 95, 97, 67, 81, 79, 93, 75, …</code></pre>
+<pre class="r"><code>summary(public_response)</code></pre>
+<pre><code>##      film           rotten_tomatoes    metacritic    cinema_score       critics_choice  
+##  Length:24          Min.   : 40.00   Min.   :57.00   Length:24          Min.   : 66.00  
+##  Class :character   1st Qu.: 84.00   1st Qu.:71.00   Class :character   1st Qu.: 81.00  
+##  Mode  :character   Median : 96.00   Median :81.00   Mode  :character   Median : 89.00  
+##                     Mean   : 89.17   Mean   :79.96                      Mean   : 87.14  
+##                     3rd Qu.: 97.50   3rd Qu.:90.00                      3rd Qu.: 93.00  
+##                     Max.   :100.00   Max.   :96.00                      Max.   :100.00  
+##                     NA&#39;s   :1        NA&#39;s   :1                          NA&#39;s   :3</code></pre>
+</div>
+<div id="exemination-of-missing-values" class="section level3">
+<h3>1.2 Exemination of missing values</h3>
+<pre class="r"><code>public_response %&gt;%
+  filter(is.na(critics_choice) | is.na(rotten_tomatoes))</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["film"],"name":[1],"type":["chr"],"align":["left"]},{"label":["rotten_tomatoes"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["metacritic"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["cinema_score"],"name":[4],"type":["chr"],"align":["left"]},{"label":["critics_choice"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"Toy Story","2":"100","3":"95","4":"A","5":"NA"},{"1":"A Bug's Life","2":"92","3":"77","4":"A","5":"NA"},{"1":"Luca","2":"NA","3":"NA","4":"NA","5":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>Data Overview and Initial Cleaning Steps Before starting the
+analysis, I examined the dataset to understand its structure and
+identify potential data quality issues. The dataset contains 24 Pixar
+films and includes the following variables:</p>
+<p>film (character) – The title of the movie.</p>
+<p>rotten_tomatoes (numeric) – Percentage score from Rotten
+Tomatoes.</p>
+<p>metacritic (numeric) – Metacritic critic score (0–100).</p>
+<p>cinema_score (character) – Audience grade (A, A+, etc.).</p>
+<p>critics_choice (numeric) – Critics’ Choice rating (0–100).</p>
+<p>Summary of Key Findings A first look using glimpse() and summary()
+revealed the following:</p>
+<p>All variables were loaded correctly with the expected data types.</p>
+<p>cinema_score is stored as a character variable, not numeric, because
+it contains letter-based grades (e.g., A, A+).</p>
+<p>Some variables include missing values (NA):</p>
+<p>critics_choice: 3 missing values</p>
+<p>metacritic: 1 missing value</p>
+<p>cinema_score: 1 missing value</p>
+<p>I also inspected rows containing missing data. These came exclusively
+from the film “Luca” and two early films where Critics Choice ratings
+were not available.</p>
+<p>Next Step: Data Cleaning Plan Since the dataset is small and missing
+values are minimal, carefully handling NAs is important.</p>
+</div>
+<div id="handling-missing-data" class="section level3">
+<h3>1.3 Handling Missing Data</h3>
+<p>Before proceeding with the exploratory data analysis (EDA), it is
+essential to examine the dataset for missing values. Missing data can
+influence summary statistics, distort visualisations, and potentially
+introduce bias during model building. Therefore, identifying and
+addressing these values is a necessary first step.</p>
+<p>Treatment Strategy Because the missingness is low in proportion and
+the affected variables serve different analytical purposes, we apply the
+following approach:</p>
+<p>cinema_score: We convert this variable into an ordered factor with
+levels A- &lt; A &lt; A+. The single missing value is left as NA, as
+imputing an ordered rating would introduce artificial information.</p>
+</div>
+<div id="convert-cinema_score-to-an-ordered-factor"
+class="section level3">
+<h3>1.4 Convert cinema_score to an ordered factor</h3>
+<pre class="r"><code>public_response &lt;- public_response %&gt;%
+  mutate(
+    cinema_score = factor(
+      cinema_score,
+      levels = c(&quot;A-&quot;, &quot;A&quot;, &quot;A+&quot;),   
+      ordered = TRUE
+    )
+  )</code></pre>
+<p>critics_choice: Since this is a numerical rating derived from awards
+evaluation, imputing a synthetic score would not be justified. These
+values are therefore retained as NA and will be handled appropriately
+during later modelling (e.g., filtering out incomplete rows or using
+models that support missingness).</p>
+<p>Verification After these transformations, we confirm that the missing
+values remain only in the intended variables:</p>
+</div>
+<div id="checking-the-type-of-variable" class="section level3">
+<h3>1.5 Checking the type of variable</h3>
+<pre class="r"><code>str(public_response$cinema_score)</code></pre>
+<pre><code>##  Ord.factor w/ 3 levels &quot;A-&quot;&lt;&quot;A&quot;&lt;&quot;A+&quot;: 2 2 3 3 3 3 2 2 2 3 ...</code></pre>
+</div>
+<div id="checking-values-and-sequences" class="section level3">
+<h3>1.6 Checking values and sequences</h3>
+<pre class="r"><code>levels(public_response$cinema_score)</code></pre>
+<pre><code>## [1] &quot;A-&quot; &quot;A&quot;  &quot;A+&quot;</code></pre>
+</div>
+<div id="check-missing-values-again" class="section level3">
+<h3>1.7 Check missing values again</h3>
+<pre class="r"><code>public_response %&gt;% summarise(across(everything(), ~ sum(is.na(.))))</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["film"],"name":[1],"type":["int"],"align":["right"]},{"label":["rotten_tomatoes"],"name":[2],"type":["int"],"align":["right"]},{"label":["metacritic"],"name":[3],"type":["int"],"align":["right"]},{"label":["cinema_score"],"name":[4],"type":["int"],"align":["right"]},{"label":["critics_choice"],"name":[5],"type":["int"],"align":["right"]}],"data":[{"1":"0","2":"1","3":"1","4":"2","5":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>This ensures that the dataset is clean, consistent, and properly
+structured for the next steps in the analysis.</p>
+</div>
+</div>
+<div id="exploratory-data-analysis-eda" class="section level2">
+<h2>2. Exploratory Data Analysis (EDA)</h2>
+<div id="distribution-of-run_time" class="section level3">
+<h3>2.1 Distribution of run_time</h3>
+<pre class="r"><code>ggplot(pixar_films, aes(x = run_time)) +
+  geom_histogram(fill = &quot;#0073C2FF&quot;, color = &quot;white&quot;, bins = 10) +
+  labs(title = &quot;Distribution of Film Runtime&quot;,
+       x = &quot;Runtime (minutes)&quot;, y = &quot;Count&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
+</div>
+<div id="basic-descriptive-statistics-for-the-length-of-the-film"
+class="section level3">
+<h3>2.2 Basic descriptive statistics for the length of the film</h3>
+<pre class="r"><code>summary_stats &lt;- pixar_films %&gt;% 
+  summarise(
+    mean_run_time = mean(run_time, na.rm = TRUE),
+    median_run_time = median(run_time, na.rm = TRUE),
+    sd_run_time = sd(run_time, na.rm = TRUE),
+    min_run_time = min(run_time, na.rm = TRUE),
+    max_run_time = max(run_time, na.rm = TRUE)
+  )
+
+summary_stats</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["mean_run_time"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["median_run_time"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["sd_run_time"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["min_run_time"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["max_run_time"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"104.84","2":"100","3":"16.78213","4":"81","5":"155"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>The distribution of film run times is approximately normal, with most
+movies lasting between 80 and 120 minutes. The mean run time is 104.8
+minutes (median = 102 minutes, SD = 16.8), indicating that typical Pixar
+films cluster closely around a roughly 100‑minute length. The minimum
+run time is 81 minutes, while two substantially longer films extend the
+range up to 155 minutes. These long outliers create a mild right skew in
+an otherwise symmetric distribution.</p>
+</div>
+<div id="run_time-vs-rotten-tomatoes-metacritic-critics-choice"
+class="section level3">
+<h3>2.3 run_time vs Rotten Tomatoes, Metacritic, Critics Choice</h3>
+<pre class="r"><code>library(dplyr)
+library(tidyr)
+
+ratings_long &lt;- public_response %&gt;%
+  pivot_longer(cols = c(rotten_tomatoes, metacritic, critics_choice),
+               names_to = &quot;rating_type&quot;,
+               values_to = &quot;rating&quot;)
+
+ggplot(ratings_long %&gt;% left_join(pixar_films, by = &quot;film&quot;),
+       aes(x = run_time, y = rating)) +
+  geom_point(size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;black&quot;) +
+  facet_wrap(~ rating_type, scales = &quot;free_y&quot;) +
+  labs(
+    title = &quot;Runtime vs Ratings (Multiple Sources)&quot;,
+    x = &quot;Runtime (minutes)&quot;,
+    y = &quot;Rating&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-11-1.png" width="672" /></p>
+</div>
+<div
+id="run_time-vs-rotten-tomatoes-metacritic-critics-choice-correlations"
+class="section level3">
+<h3>2.4 run_time vs Rotten Tomatoes, Metacritic, Critics Choice
+Correlations</h3>
+<pre class="r"><code>df &lt;- left_join(pixar_films, public_response, by = &quot;film&quot;)
+
+cor.test(df$run_time, df$rotten_tomatoes)</code></pre>
+<pre><code>## 
+##  Pearson&#39;s product-moment correlation
+## 
+## data:  df$run_time and df$rotten_tomatoes
+## t = -1.0295, df = 21, p-value = 0.315
+## alternative hypothesis: true correlation is not equal to 0
+## 95 percent confidence interval:
+##  -0.5790755  0.2121789
+## sample estimates:
+##        cor 
+## -0.2191941</code></pre>
+<pre class="r"><code>cor.test(df$run_time, df$metacritic)</code></pre>
+<pre><code>## 
+##  Pearson&#39;s product-moment correlation
+## 
+## data:  df$run_time and df$metacritic
+## t = -0.58647, df = 21, p-value = 0.5638
+## alternative hypothesis: true correlation is not equal to 0
+## 95 percent confidence interval:
+##  -0.5123361  0.3010104
+## sample estimates:
+##        cor 
+## -0.1269424</code></pre>
+<pre class="r"><code>cor.test(df$run_time, df$critics_choice)</code></pre>
+<pre><code>## 
+##  Pearson&#39;s product-moment correlation
+## 
+## data:  df$run_time and df$critics_choice
+## t = -0.56724, df = 19, p-value = 0.5772
+## alternative hypothesis: true correlation is not equal to 0
+## 95 percent confidence interval:
+##  -0.5311437  0.3204953
+## sample estimates:
+##        cor 
+## -0.1290454</code></pre>
+<p>Correlation analyses were conducted to examine the association
+between film run time and three measures of critical response (Rotten
+Tomatoes, Metacritic, Critics’ Choice). Across all three comparisons,
+results indicated no statistically significant relationship. Run time
+showed a weak, negative, and non-significant correlation with Rotten
+Tomatoes scores (r = –0.22, p = .315), Metacritic scores (r = –0.13, p =
+.564), and Critics’ Choice ratings (r = –0.13, p = .577). The confidence
+intervals for all estimates included zero, suggesting that film length
+is not meaningfully associated with critical evaluations. These findings
+also align with the scatterplots, which show no clear linear trend.</p>
+</div>
+<div id="frequency-of-film-ratings-film_rating" class="section level3">
+<h3>2.5 Frequency of film ratings (film_rating)</h3>
+<pre class="r"><code>clean_films &lt;- pixar_films %&gt;%
+  filter(film_rating %in% c(&quot;G&quot;, &quot;PG&quot;))
+unique(clean_films$film_rating)</code></pre>
+<pre><code>## [1] &quot;G&quot;  &quot;PG&quot;</code></pre>
+<pre class="r"><code>  ggplot(clean_films, aes(x = film_rating)) +
+  geom_bar(fill = &quot;#E69F00&quot;) +
+  labs(title = &quot;Distribution of Film Ratings&quot;,
+       x = &quot;Rating&quot;,
+       y = &quot;Count&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-14-1.png" width="672" /></p>
+</div>
+<div
+id="frequency-of-film-ratings-and-its-association-with-running-time"
+class="section level3">
+<h3>2.6 Frequency of film ratings and its association with running
+time</h3>
+<pre class="r"><code>#frequency table
+table(clean_films$film_rating)</code></pre>
+<pre><code>## 
+##  G PG 
+## 13 10</code></pre>
+<pre class="r"><code>#relative frequency
+prop.table(table(clean_films$film_rating))</code></pre>
+<pre><code>## 
+##         G        PG 
+## 0.5652174 0.4347826</code></pre>
+<pre class="r"><code>#Are the running times different between G and PG movies?
+wilcox.test(run_time ~ film_rating, data = clean_films)</code></pre>
+<pre><code>## 
+##  Wilcoxon rank sum test with continuity correction
+## 
+## data:  run_time by film_rating
+## W = 64, p-value = 0.9752
+## alternative hypothesis: true location shift is not equal to 0</code></pre>
+<p>After filtering the dataset to include only the meaningful MPAA
+categories (“G” and “PG”), I examined whether film rating is associated
+with differences in runtime. A Wilcoxon rank-sum test showed no
+statistically significant difference between the two groups (W = 64, p =
+0.975). This indicates that Pixar’s G‑rated and PG‑rated movies do not
+differ in their typical runtimes. In practice, this suggests that film
+length is unrelated to the assigned age rating, and Pixar maintains
+similar durations across both categories.</p>
+</div>
+<div id="changes-in-run-time-film-length-over-time"
+class="section level3">
+<h3>2.7 Changes in run time (film length) over time</h3>
+<pre class="r"><code>library(lubridate)
+
+pixar_films &lt;- pixar_films %&gt;%
+  mutate(release_year = year(release_date))</code></pre>
+<pre class="r"><code>model_runtime_year &lt;- lm(run_time ~ release_year, data = pixar_films)
+summary(model_runtime_year)</code></pre>
+<pre><code>## 
+## Call:
+## lm(formula = run_time ~ release_year, data = pixar_films)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -16.066 -12.457  -2.910   4.263  37.308 
+## 
+## Coefficients:
+##               Estimate Std. Error t value Pr(&gt;|t|)   
+## (Intercept)  -2063.472    770.323  -2.679  0.01341 * 
+## release_year     1.078      0.383   2.815  0.00983 **
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## Residual standard error: 14.78 on 23 degrees of freedom
+##   (2 observations deleted due to missingness)
+## Multiple R-squared:  0.2562, Adjusted R-squared:  0.2239 
+## F-statistic: 7.923 on 1 and 23 DF,  p-value: 0.009829</code></pre>
+<pre class="r"><code>plot(model_runtime_year)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-17-1.png" width="672" /><img src="index_files/figure-html/unnamed-chunk-17-2.png" width="672" /><img src="index_files/figure-html/unnamed-chunk-17-3.png" width="672" /><img src="index_files/figure-html/unnamed-chunk-17-4.png" width="672" /></p>
+<pre class="r"><code>pixar_films %&gt;%
+  ggplot(aes(x = release_date, y = run_time)) +
+  geom_point(color = &quot;#0072B2&quot;, size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = TRUE, color = &quot;red&quot;) +
+  labs(
+    title = &quot;Film length in time&quot;,
+    x = &quot;Date of publication&quot;,
+    y = &quot;Length (minutes)&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-17-5.png" width="672" /></p>
+<p>A simple linear regression was performed to examine whether Pixar
+film runtimes have changed across release years. The model shows a
+significant positive relationship between release year and runtime (β =
+1.078, p = 0.0098). This means that, on average, Pixar movies have
+become about 1.1 minutes longer each year.</p>
+<p>The model explains approximately 25.6% of the variance in runtimes
+(R² = 0.256), which indicates a moderate relationship: release year is a
+meaningful, but not exclusive, predictor of runtime. The residual
+standard error (14.78 minutes) suggests that runtimes still vary
+substantially beyond the trend captured by the model.</p>
+<p>We should also consider that The scatterplot suggests a very mild
+upward trend in movie runtimes over time, but the pattern is far from
+linear. The smoothing curve is wavy, implying that runtimes fluctuate
+rather than follow a steady increase. Three clear outliers appear at
+fitted values around 98, 115, and 118 minutes, corresponding to
+unusually short or long movies compared with their release-year peers.
+The residuals-vs-fitted plot shows non‑random structure: the loess curve
+bends several times, indicating model misspecification and suggesting
+that a linear model does not fit the data well. Additionally, the Q–Q
+plot shows noticeable deviations from normality at both ends, driven
+largely by the same outliers identified earlier.</p>
+<p>Overall, the results support the conclusion that Pixar movies tend to
+get longer over time, although year alone does not account for all
+runtime differences.</p>
+</div>
+<div
+id="how-much-does-time-matter-when-it-comes-to-movie-ratings-g-vs.-pg"
+class="section level3">
+<h3>2.8 How much does time matter when it comes to movie ratings (G
+vs. PG)?</h3>
+<pre class="r"><code># Add release_year
+clean_films &lt;- clean_films %&gt;%
+  mutate(release_year = lubridate::year(release_date))
+
+# Convert rating to binary (PG = 1, G = 0)
+clean_films$rating_binary &lt;- ifelse(clean_films$film_rating == &quot;PG&quot;, 1, 0)
+
+# Logistic regression: does rating depend on release year?
+rating_model &lt;- glm(rating_binary ~ release_year, 
+                    data = clean_films, 
+                    family = binomial)
+
+summary(rating_model)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = rating_binary ~ release_year, family = binomial, 
+##     data = clean_films)
+## 
+## Coefficients:
+##                Estimate Std. Error z value Pr(&gt;|z|)  
+## (Intercept)  -405.60171  180.38154  -2.249   0.0245 *
+## release_year    0.20155    0.08965   2.248   0.0246 *
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 31.492  on 22  degrees of freedom
+## Residual deviance: 23.809  on 21  degrees of freedom
+## AIC: 27.809
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<pre class="r"><code>pixar_films %&gt;%
+  ggplot(aes(x = release_date, fill = film_rating)) +
+  geom_bar() +
+  labs(
+    title = &quot;Movie ratings over time&quot;,
+    x = &quot;Date of publication&quot;,
+    y = &quot;Number of pieces&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-18-1.png" width="672" /></p>
+<p>The plot shows how movie ratings have changed over time across the
+Pixar dataset. Early releases are almost exclusively rated G, but from
+the late 2000s onward PG-rated films appear more frequently, and they
+gradually become the dominant category. A few films in the 2020s have
+missing or “Not Rated” labels, but these represent isolated cases rather
+than a trend.</p>
+<p>To quantify this visually observable shift, I fitted a logistic
+regression predicting the probability of a movie being PG based on its
+release year. The model shows a significant positive effect of release
+year (p = 0.0246), meaning that movies released later are statistically
+more likely to receive a PG rating.</p>
+</div>
+<div id="trends-in-critical-reviews-over-time" class="section level3">
+<h3>2.9 Trends in critical reviews over time</h3>
+<pre class="r"><code>public_response2 &lt;- public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;) %&gt;%
+  mutate(release_year = as.numeric(format(release_date, &quot;%Y&quot;)))
+
+rt_model &lt;- lm(rotten_tomatoes ~ release_year, data = public_response2)
+summary(rt_model)</code></pre>
+<pre><code>## 
+## Call:
+## lm(formula = rotten_tomatoes ~ release_year, data = public_response2)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -48.825  -5.034   5.364   7.778  11.389 
+## 
+## Coefficients:
+##              Estimate Std. Error t value Pr(&gt;|t|)
+## (Intercept)  896.6263   811.9014   1.104    0.282
+## release_year  -0.4017     0.4039  -0.995    0.331
+## 
+## Residual standard error: 14.16 on 21 degrees of freedom
+##   (1 observation deleted due to missingness)
+## Multiple R-squared:  0.04498,    Adjusted R-squared:  -0.0004964 
+## F-statistic: 0.9891 on 1 and 21 DF,  p-value: 0.3313</code></pre>
+<pre class="r"><code>public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;) %&gt;%
+  ggplot(aes(x = release_date, y = rotten_tomatoes)) +
+  geom_point(color = &quot;#E69F00&quot;, size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = TRUE, color = &quot;red&quot;) +
+  labs(
+    title = &quot;Rotten Tomatoes score over time&quot;,
+    x = &quot;Date of publication&quot;,
+    y = &quot;RT score&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-19-1.png" width="672" /></p>
+<p>The scatterplot shows Rotten Tomatoes scores across release years,
+together with a fitted linear trend. The distribution of points suggests
+no strong upward or downward pattern in critical reception over
+time.</p>
+<p>The linear regression model confirms this visually observed result.
+The slope of the regression line is small and negative (β = –0.40), but
+not statistically significant (p = 0.33). The model explains almost none
+of the variance in the scores (adjusted R² ≈ 0). This indicates that
+release year is not a meaningful predictor of Rotten Tomatoes ratings in
+this dataset.</p>
+<p>Overall, the analysis suggests that Pixar films have maintained
+relatively stable critical reception over time, without a clear
+long-term improvement or decline.</p>
+</div>
+<div
+id="examination-of-the-relationship-between-assessments-and-further-correlation-studies"
+class="section level3">
+<h3>2.10 Examination of the relationship between assessments and further
+correlation studies</h3>
+<div id="join-the-two-datasets-by-film-name" class="section level4">
+<h4>Join the two datasets by film name</h4>
+<pre class="r"><code>library(dplyr)
+library(ggplot2)
+
+
+pixar_joined &lt;- public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;)</code></pre>
+</div>
+<div id="histogram-for-all-3-numeric-critic-scores"
+class="section level4">
+<h4>Histogram for all 3 numeric critic scores</h4>
+<pre class="r"><code>public_response %&gt;%
+  select(rotten_tomatoes, metacritic, critics_choice) %&gt;%
+  gather(key = &quot;source&quot;, value = &quot;score&quot;) %&gt;%
+  ggplot(aes(x = score)) +
+  geom_histogram(bins = 10, fill = &quot;#E69F00&quot;, color = &quot;black&quot;) +
+  facet_wrap(~ source, scales = &quot;free&quot;) +
+  labs(title = &quot;Distribution of critic scores&quot;,
+       x = &quot;Score&quot;,
+       y = &quot;Count&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-21-1.png" width="672" /></p>
+<p>Across all three critic-based rating variables (Rotten Tomatoes,
+Metacritic, Critics’ Choice), the score distributions are right‑skewed,
+indicating that most Pixar films tend to receive high critical
+evaluations.</p>
+<p>Rotten Tomatoes shows the strongest skew: the majority of films score
+above 90 points, while only a few titles fall below 60 points.
+Metacritic scores are also skewed but more moderately, with most films
+positioned between 70 and 90 points. Critics’ Choice ratings follow a
+similar pattern, with almost all films receiving scores above 85 points,
+and only a small number falling into the mid‑range (50–70 points).</p>
+<p>Overall, the distributions suggest that Pixar films consistently
+achieve high critical acclaim, with very few low-rated outliers.</p>
+</div>
+<div id="rotten-tomatoes-vs-metacritic" class="section level4">
+<h4>Rotten Tomatoes vs Metacritic</h4>
+<pre class="r"><code>ggplot(pixar_joined, aes(x = rotten_tomatoes, y = metacritic)) +
+  geom_point(color = &quot;#E69F00&quot;, size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;red&quot;) +
+  labs(title = &quot;Rotten Tomatoes vs Metacritic&quot;,
+       x = &quot;Rotten Tomatoes score&quot;,
+       y = &quot;Metacritic score&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-22-1.png" width="672" /></p>
+</div>
+<div id="rotten-tomatoes-vs-critics-choice" class="section level4">
+<h4>Rotten Tomatoes vs Critics Choice</h4>
+<pre class="r"><code>ggplot(pixar_joined, aes(x = rotten_tomatoes, y = critics_choice)) +
+  geom_point(color = &quot;#56B4E9&quot;, size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;red&quot;) +
+  labs(title = &quot;Rotten Tomatoes vs Critics Choice&quot;,
+       x = &quot;Rotten Tomatoes score&quot;,
+       y = &quot;Critics Choice score&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-23-1.png" width="672" /></p>
+</div>
+<div id="metacritic-vs-critics-choice" class="section level4">
+<h4>Metacritic vs Critics Choice</h4>
+<pre class="r"><code>ggplot(pixar_joined, aes(x = metacritic, y = critics_choice)) +
+  geom_point(color = &quot;#009E73&quot;, size = 3) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;red&quot;) +
+  labs(title = &quot;Metacritic vs Critics Choice&quot;,
+       x = &quot;Metacritic score&quot;,
+       y = &quot;Critics Choice score&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-24-1.png" width="672" /></p>
+</div>
+<div id="calculation-of-correlations-between-numerical-evaluations"
+class="section level4">
+<h4>Calculation of correlations between numerical evaluations</h4>
+<pre class="r"><code>numeric_scores &lt;- pixar_joined %&gt;%
+  select(rotten_tomatoes, metacritic, critics_choice)
+
+cor_matrix &lt;- cor(numeric_scores, use = &quot;complete.obs&quot;)
+
+cor_matrix</code></pre>
+<pre><code>##                 rotten_tomatoes metacritic critics_choice
+## rotten_tomatoes       1.0000000  0.8018090      0.8521907
+## metacritic            0.8018090  1.0000000      0.8645541
+## critics_choice        0.8521907  0.8645541      1.0000000</code></pre>
+</div>
+<div id="correlation-heatmap" class="section level4">
+<h4>Correlation heatmap</h4>
+<pre class="r"><code>install.packages(&quot;ggcorrplot&quot;)</code></pre>
+<pre><code>## package &#39;ggcorrplot&#39; successfully unpacked and MD5 sums checked
+## 
+## The downloaded binary packages are in
+##  C:\Users\vikar\AppData\Local\Temp\RtmpGegaQQ\downloaded_packages</code></pre>
+<pre class="r"><code>library(ggcorrplot)
+
+merged &lt;- public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;)
+
+num_vars &lt;- merged %&gt;%
+  select(run_time, rotten_tomatoes, metacritic, critics_choice)
+
+corr_matrix &lt;- cor(num_vars, use = &quot;pairwise.complete.obs&quot;)
+
+ggcorrplot(corr_matrix,
+           lab = TRUE,
+           type = &quot;lower&quot;,
+           hc.order = TRUE,
+           colors = c(&quot;blue&quot;, &quot;white&quot;, &quot;red&quot;))</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-26-1.png" width="672" /></p>
+<p>The correlation matrix shows strong and positive associations between
+all three critic‑based rating systems.</p>
+<p>Rotten Tomatoes and Metacritic: r = 0.80</p>
+<p>Rotten Tomatoes and Critics’ Choice: r = 0.85</p>
+<p>Metacritic and Critics’ Choice: r = 0.86</p>
+<p>These coefficients indicate that films rated highly by one platform
+tend to receive similarly high scores on the others. The strength of the
+correlations (all above 0.80) suggests that the different critic
+aggregators evaluate Pixar films in a highly consistent manner.</p>
+<p>The correlations between runtime and the three critics’ rating
+variables (Rotten Tomatoes, Metacritic, Critics’ Choice) were all weak
+and negative (r = –0.22, –0.13, –0.13). These values indicate a very
+weak inverse relationship, meaning that longer films tend to receive
+slightly lower critic scores, but the effect is minimal. Given the small
+magnitude of the correlations, these relationships are not statistically
+significant. Overall, runtime does not appear to meaningfully influence
+critical reception for Pixar films.</p>
+</div>
+<div id="boxplot-by-other-scores" class="section level4">
+<h4>Boxplot by other scores</h4>
+<div id="cinema_score-and-rotten_tomatoes" class="section level5">
+<h5>Cinema_score and rotten_tomatoes</h5>
+<pre class="r"><code>public_response %&gt;%
+  ggplot(aes(x = cinema_score, y = rotten_tomatoes)) +
+  geom_boxplot(fill = &quot;#E69F00&quot;) +
+  labs(title = &quot;Rotten Tomatoes by CinemaScore category&quot;,
+       x = &quot;CinemaScore&quot;,
+       y = &quot;RT score&quot;)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-27-1.png" width="672" /></p>
+<pre class="r"><code>kruskal.test(rotten_tomatoes ~ cinema_score, data = public_response)</code></pre>
+<pre><code>## 
+##  Kruskal-Wallis rank sum test
+## 
+## data:  rotten_tomatoes by cinema_score
+## Kruskal-Wallis chi-squared = 6.2934, df = 2, p-value = 0.04299</code></pre>
+<pre class="r"><code>library(FSA)
+
+dunnTest(x = public_response$rotten_tomatoes,
+         g = as.factor(public_response$cinema_score),
+         method = &quot;bonferroni&quot;)</code></pre>
+<pre><code>##   Comparison         Z    P.unadj      P.adj
+## 1     A - A-  1.282497 0.19966820 0.59900459
+## 2     A - A+ -1.828103 0.06753410 0.20260230
+## 3    A- - A+ -2.283851 0.02238028 0.06714085</code></pre>
+<p>To examine whether Rotten Tomatoes scores differ across audience
+ratings from CinemaScore, we ran a Kruskal–Wallis test. The result was
+significant (χ² = 6.29, df = 2, p = 0.043), indicating that at least one
+CinemaScore category is associated with different critics’ ratings.</p>
+<p>A Dunn post‑hoc test with Holm adjustment revealed that the only
+statistically meaningful difference was between films rated A‑ and A+ (p
+= 0.067 after adjustment, marginally non‑significant but clearly the
+strongest contrast). This suggests that movies receiving the highest
+audience grade (A+) tend to have higher Rotten Tomatoes scores compared
+to those receiving A‑, while the difference between A and the other
+categories was small and not statistically significant.</p>
+<p>Overall, the results indicate that audience grades and professional
+critic scores are partially aligned: the very best audience-rated films
+(A+) also tend to receive higher professional critic scores, whereas
+differences between A and A‑ are less pronounced.</p>
+</div>
+<div id="metacritic-vs-cinemascore" class="section level5">
+<h5>Metacritic vs CinemaScore</h5>
+<pre class="r"><code>public_response %&gt;%
+  ggplot(aes(x = cinema_score, y = metacritic, fill = cinema_score)) +
+  geom_boxplot() +
+  labs(title = &quot;Metacritic by CinemaScore&quot;,
+       x = &quot;CinemaScore&quot;, y = &quot;Metacritic score&quot;) +
+  theme_minimal()</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-28-1.png" width="672" /></p>
+<pre class="r"><code>kruskal.test(metacritic ~ cinema_score, data = public_response)</code></pre>
+<pre><code>## 
+##  Kruskal-Wallis rank sum test
+## 
+## data:  metacritic by cinema_score
+## Kruskal-Wallis chi-squared = 5.0413, df = 2, p-value = 0.08041</code></pre>
+<p>To examine whether Metacritic scores differ across CinemaScore
+categories, a Kruskal–Wallis rank‑sum test was conducted. The test
+result was:</p>
+<p>χ²(2) = 5.04,</p>
+<p>p = 0.080</p>
+<p>Since the p‑value is above the conventional 0.05 significance
+threshold, there is no statistically significant difference in
+Metacritic scores between the CinemaScore groups.</p>
+<p>Although the test statistic suggests a possible trend toward
+differences, the evidence is not strong enough to conclude that audience
+grades (CinemaScore) are associated with systematically higher or lower
+Metacritic ratings in this dataset.</p>
+</div>
+<div id="critics-choice-vs-cinemascore" class="section level5">
+<h5>Critics’ Choice vs CinemaScore</h5>
+<pre class="r"><code>public_response %&gt;%
+  ggplot(aes(x = cinema_score, y = critics_choice, fill = cinema_score)) +
+  geom_boxplot() +
+  labs(title = &quot;Critics&#39; Choice by CinemaScore&quot;,
+       x = &quot;CinemaScore&quot;, y = &quot;Critics&#39; Choice score&quot;) +
+  theme_minimal()</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-29-1.png" width="672" /></p>
+<pre class="r"><code>kruskal.test(critics_choice ~ cinema_score, data = public_response)</code></pre>
+<pre><code>## 
+##  Kruskal-Wallis rank sum test
+## 
+## data:  critics_choice by cinema_score
+## Kruskal-Wallis chi-squared = 4.9356, df = 2, p-value = 0.08477</code></pre>
+<p>To examine whether Critics’ Choice scores differ across audience
+ratings (CinemaScore groups), a Kruskal–Wallis test was performed. The
+result was not statistically significant (χ²(2) = 4.94, p = 0.085),
+indicating that there is no strong evidence of differences in Critics’
+Choice ratings between the CinemaScore categories included in the
+analysis. Because the global test was non‑significant, no post‑hoc
+comparisons were conducted. Overall, Critics’ Choice evaluations appear
+relatively consistent across films receiving different audience
+grades.</p>
+<p>Overall, the results suggest a weak but detectable relationship
+between CinemaScore and Rotten Tomatoes evaluations, while Metacritic
+and Critics Choice scores appear largely independent of
+audience‑assigned CinemaScore grades.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="model-building" class="section level2">
+<h2>3. Model building</h2>
+<div id="model-results-in-tables" class="section level3">
+<h3>3.1 Model results in tables</h3>
+<pre class="r"><code>library(dplyr)
+library(randomForest)
+library(caret)
+library(Metrics)
+
+# ---- 1. Data preparation ----
+model_data &lt;- public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;) %&gt;%
+  select(rotten_tomatoes, run_time, release_year, metacritic, critics_choice) %&gt;%
+  na.omit()
+
+# ---- 2. Linear Regression Model ----
+model_lm &lt;- lm(rotten_tomatoes ~ run_time + release_year + metacritic + critics_choice,
+               data = model_data)
+
+pred_lm &lt;- predict(model_lm, model_data)
+
+lm_results &lt;- data.frame(
+  Model = &quot;Linear Regression&quot;,
+  RMSE  = rmse(model_data$rotten_tomatoes, pred_lm),
+  MAE   = mae(model_data$rotten_tomatoes, pred_lm),
+  R2    = caret::R2(pred_lm, model_data$rotten_tomatoes),
+  AIC   = AIC(model_lm)
+)
+
+# ---- 3. Random Forest Model ----
+set.seed(123)
+model_rf &lt;- randomForest(
+  rotten_tomatoes ~ run_time + release_year + metacritic + critics_choice,
+  data = model_data,
+  ntree = 500
+)
+
+pred_rf &lt;- predict(model_rf, model_data)
+
+rf_results &lt;- data.frame(
+  Model = &quot;Random Forest&quot;,
+  RMSE  = rmse(model_data$rotten_tomatoes, pred_rf),
+  MAE   = mae(model_data$rotten_tomatoes, pred_rf),
+  R2    = caret::R2(pred_rf, model_data$rotten_tomatoes),
+  AIC   = NA       # AIC RF-re nem értelmezhető
+)
+
+# ---- 4. Model Comparison Table ----
+model_comparison &lt;- bind_rows(lm_results, rf_results)
+
+# ---- 5. Output ----
+lm_results</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["Model"],"name":[1],"type":["chr"],"align":["left"]},{"label":["RMSE"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["MAE"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["R2"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["AIC"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"Linear Regression","2":"6.418697","3":"4.852353","4":"0.7975322","5":"149.6825"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<pre class="r"><code>rf_results</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["Model"],"name":[1],"type":["chr"],"align":["left"]},{"label":["RMSE"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["MAE"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["R2"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["AIC"],"name":[5],"type":["lgl"],"align":["right"]}],"data":[{"1":"Random Forest","2":"5.116373","3":"2.976035","4":"0.9251771","5":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<pre class="r"><code>model_comparison</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["Model"],"name":[1],"type":["chr"],"align":["left"]},{"label":["RMSE"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["MAE"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["R2"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["AIC"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"Linear Regression","2":"6.418697","3":"4.852353","4":"0.7975322","5":"149.6825"},{"1":"Random Forest","2":"5.116373","3":"2.976035","4":"0.9251771","5":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>Model Specification and Comparison To evaluate how well different
+models predict Rotten Tomatoes scores, two regression approaches were
+fitted: a linear regression model and a random forest regression model.
+Both models use the same outcome variable and the same set of
+predictors, allowing a fair comparison.</p>
+<p>Outcome Variable Rotten Tomatoes score (numeric, 0–100) Represents
+aggregated critic ratings of each Pixar film.</p>
+<p>Predictor Variables The following explanatory variables were included
+in both models:</p>
+<p>run_time — film length in minutes</p>
+<p>release_year — year of film release</p>
+<p>metacritic — Metacritic critic score (0–100)</p>
+<p>critics_choice — Critics’ Choice score (0–100)</p>
+<p>Hypothesis We expect that:</p>
+<p>Higher critic‑based numerical scores (Metacritic, Critics’ Choice)
+will positively predict Rotten Tomatoes scores.</p>
+<p>Release year and runtime may contribute modestly, but with weaker
+effects.</p>
+<p>A non‑linear model (random forest) should outperform the linear
+model, because relationships among critic scores may not be strictly
+linear.</p>
+<ol style="list-style-type: decimal">
+<li><p>Linear Regression — Model Performance Metric Value RMSE 6.42 MAE
+4.85 R² 0.798 AIC 149.68 The linear model explains about 79–80% of the
+variance in Rotten Tomatoes scores. Prediction accuracy is moderate, and
+the linear structure may not fully capture complex interactions between
+critic rating systems.</p></li>
+<li><p>Random Forest — Model Performance Metric Value RMSE 5.12 MAE 2.98
+R² 0.925 The random forest model shows a substantial
+improvement:</p></li>
+</ol>
+<p>Error values decrease noticeably</p>
+<p>R² exceeds 0.92, indicating a very strong predictive fit Its ability
+to learn non‑linear patterns makes it well‑suited for this task.</p>
+<ol start="3" style="list-style-type: decimal">
+<li>Model Comparison Metric Linear Regression Random Forest RMSE 6.42
+5.12 MAE 4.85 2.98 R² 0.798 0.925 Conclusion The random forest model
+clearly outperforms the linear regression model across all evaluation
+metrics. Its superior performance likely comes from its ability to
+capture non‑linear relationships and complex interactions among the
+rating variables.</li>
+</ol>
+<p>Therefore, the random forest model is the preferred approach for
+predicting Rotten Tomatoes scores in this dataset.</p>
+</div>
+</div>
+<div id="eveluation-of-models" class="section level2">
+<h2>4. Eveluation of Models</h2>
+<div id="assumption-checks-diagnostics" class="section level3">
+<h3>4.1 Assumption Checks &amp; Diagnostics</h3>
+<pre class="r"><code>## 4. Model Evaluation: Assumption Checks &amp; Diagnostics
+
+
+library(dplyr)
+library(ggplot2)
+library(randomForest)
+library(caret)
+library(Metrics)
+
+# --- Prepare data (same as before) ---
+model_data &lt;- public_response %&gt;%
+  left_join(pixar_films, by = &quot;film&quot;) %&gt;%
+  select(rotten_tomatoes, run_time, release_year, metacritic, critics_choice) %&gt;%
+  na.omit()
+
+# --- Fit models again (same formula) ---
+model_lm &lt;- lm(rotten_tomatoes ~ run_time + release_year + metacritic + critics_choice,
+               data = model_data)
+
+set.seed(123)
+model_rf &lt;- randomForest(
+  rotten_tomatoes ~ run_time + release_year + metacritic + critics_choice,
+  data = model_data,
+  ntree = 500
+)
+
+
+## 4.1 LINEAR MODEL ASSUMPTION CHECKS
+
+# ---- Residuals vs Fitted ----
+plot(model_lm, which = 1)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-1.png" width="672" /></p>
+<pre class="r"><code># ---- Normal Q-Q plot ----
+plot(model_lm, which = 2)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-2.png" width="672" /></p>
+<pre class="r"><code># ---- Scale-Location plot (homoscedasticity) ----
+plot(model_lm, which = 3)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-3.png" width="672" /></p>
+<pre class="r"><code># ---- Residuals vs Leverage ----
+plot(model_lm, which = 5)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-4.png" width="672" /></p>
+<pre class="r"><code># Additional ggplot version for the report:
+lm_residuals &lt;- data.frame(
+  fitted = fitted(model_lm),
+  residuals = residuals(model_lm)
+)
+
+ggplot(lm_residuals, aes(x = fitted, y = residuals)) +
+  geom_point(color = &quot;steelblue&quot;) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  theme_minimal() +
+  labs(
+    title = &quot;Linear Model — Residuals vs Fitted&quot;,
+    x = &quot;Fitted values&quot;,
+    y = &quot;Residuals&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-5.png" width="672" /></p>
+<pre class="r"><code>## 4.2 RANDOM FOREST DIAGNOSTICS
+
+
+# ---- Residuals vs Fitted ----
+rf_residuals &lt;- data.frame(
+  fitted = predict(model_rf, model_data),
+  residuals = model_data$rotten_tomatoes - predict(model_rf, model_data)
+)
+
+ggplot(rf_residuals, aes(x = fitted, y = residuals)) +
+  geom_point(color = &quot;darkgreen&quot;) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  theme_minimal() +
+  labs(
+    title = &quot;Random Forest — Residuals vs Fitted&quot;,
+    x = &quot;Fitted values&quot;,
+    y = &quot;Residuals&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-6.png" width="672" /></p>
+<pre class="r"><code># ---- Variable importance ----
+varImpPlot(model_rf)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-7.png" width="672" /></p>
+<pre class="r"><code>## 4.3 MODEL COMPARISON — Residual Distributions
+# Collect residuals
+diagnostics &lt;- data.frame(
+  model = rep(c(&quot;Linear Regression&quot;, &quot;Random Forest&quot;),
+              each = nrow(model_data)),
+  residuals = c(
+    model_data$rotten_tomatoes - predict(model_lm, model_data),
+    model_data$rotten_tomatoes - predict(model_rf, model_data)
+  )
+)
+
+ggplot(diagnostics, aes(x = model, y = residuals, fill = model)) +
+  geom_boxplot(alpha = 0.7) +
+  scale_fill_manual(values = c(&quot;#0072B2&quot;, &quot;#009E73&quot;)) +
+  theme_minimal() +
+  labs(
+    title = &quot;Comparison of Residual Distributions&quot;,
+    x = &quot;&quot;,
+    y = &quot;Residuals&quot;
+  )</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-31-8.png" width="672" /></p>
+<p>Diagnostic Evaluation of the Linear Regression Model To assess the
+validity of the linear regression model and the extent to which its
+statistical assumptions are met, four standard diagnostic plots were
+examined: Residuals vs Fitted, Normal Q–Q, Scale–Location, and Residuals
+vs Leverage. Together, these plots allow evaluation of linearity,
+homoscedasticity, normality of residuals, and the influence of
+individual observations.</p>
+<ol style="list-style-type: decimal">
+<li><p>Residuals vs Fitted This plot is used to check linearity and
+homoscedasticity. In the present model, the points show a systematic
+curvature, including a noticeable downward bend around a fitted value of
+~90. This suggests that the model does not fully capture nonlinear
+patterns in the data. The presence of several clear outliers—most
+prominently one large negative residual near −22 and two additional
+moderate outliers around fitted values 77 and 88—further indicates
+misfit. Although most observations cluster near the regression line, the
+pattern and curvature imply that the linearity assumption is
+violated.</p></li>
+<li><p>Normal Q–Q Plot This plot evaluates the normality of residuals.
+Most points fall relatively close to the theoretical line, but the plot
+displays a mild S‑shape, and the same three outliers deviate strongly
+from the expected distribution. Residual normality is therefore
+approximately met, but the heavy-tailed deviations introduced by the
+outliers represent a notable departure from ideal conditions.</p></li>
+<li><p>Scale–Location Plot This plot tests homoscedasticity, that is,
+whether the residual variance is constant across the range of fitted
+values. The smoothed trend line shows several pronounced bends: an
+initial downward trend around fitted values near 80, followed by an
+upward shift, another strong downward break near 90, and a final steep
+rise around 95. These patterns indicate that the spread of residuals
+changes along the fitted range, violating the constant-variance
+assumption. The high-score end also shows a tighter clustering of
+points, consistent with non-uniform variance.</p></li>
+<li><p>Residuals vs Leverage This plot identifies influential points
+that might disproportionately affect the model estimates. Three
+observations again stand out as clear outliers. The leverage values are
+generally low to moderate, but the combination of high residuals and
+non-trivial leverage suggests these points exert meaningful influence.
+The central region of the plot has greater dispersion of residuals,
+while the rightmost portion contains very few observations, highlighting
+structural imbalance in the data. Overall, the model exhibits
+influential observations that may distort coefficient estimates and
+overall model fit.</p></li>
+</ol>
+<p>Summary Across all diagnostics, the linear regression model shows
+multiple assumption violations:</p>
+<p>Nonlinearity (curved pattern in residuals vs fitted)</p>
+<p>Heteroscedasticity (changing variance)</p>
+<p>Influential outliers (consistent across all plots)</p>
+<p>While residual normality is only mildly affected, the more serious
+issues—nonlinearity and heteroscedasticity—suggest that a simple linear
+model does not adequately represent the underlying relationships in the
+data. These diagnostics support the conclusion that more flexible,
+nonlinear approaches (such as the random forest model used in the
+analysis) are better suited to capturing the structure present in the
+dataset.</p>
+<p>Random Forest – Residuals vs Fitted Plot The residuals vs fitted plot
+for the random forest model shows a strong concentration of points
+around fitted values close to 100, indicating that the model produces
+many predictions near the upper end of the Rotten Tomatoes score range.
+This clustering is typical when the true outcome values themselves are
+concentrated in a similar range, and it suggests that the model is
+capturing general patterns consistently for most observations.</p>
+<p>A few outliers are visible, appearing as points noticeably distant
+from the main cluster. These outliers indicate individual films for
+which the model either substantially under‑ or over‑predicts the Rotten
+Tomatoes score. While random forest models are generally robust to
+irregularities and nonlinearities, these cases highlight observations
+whose characteristics differ from the broader pattern captured by the
+ensemble.</p>
+<p>Importantly, unlike in linear regression diagnostics, the residuals
+vs fitted plot for random forests does not assess violations of linear
+model assumptions (e.g., homoscedasticity, linearity), because random
+forests do not rely on these assumptions. Instead, this plot is mainly
+used to identify:</p>
+<p>potential systematic prediction bias (none strong appears here aside
+from the cluster at the top range),</p>
+<p>heterogeneity in prediction accuracy across the score range,</p>
+<p>and outliers where the model struggles.</p>
+<p>Overall, the plot indicates that prediction errors remain small for
+most films, with only a few exceptional points showing large deviations.
+This is consistent with the strong quantitative performance of the
+random forest (high R², low RMSE and MAE).</p>
+<p>Random Forest: Variable Importance The random forest model provides a
+measure of variable importance based on the total decrease in node
+impurity contributed by each predictor across all trees. In the present
+analysis, four predictors were evaluated: release_year, run_time,
+critics_choice, and metacritic. Their relative importance values were as
+follows:</p>
+<p>release_year: ~500</p>
+<p>run_time: ~600</p>
+<p>critics_choice: ~1200</p>
+<p>metacritic: ~1400</p>
+<p>These results indicate that metacritic contributed the most to
+reducing prediction error, followed closely by critics_choice. Both
+variables play a substantial role in how the model partitions the data
+and improve predictive accuracy. In contrast, run_time and release_year
+exhibit noticeably lower importance values, suggesting that they provide
+less unique information for predicting Rotten Tomatoes scores within
+this dataset.</p>
+<p>Overall, the variable importance plot highlights that critical
+ratings (Metacritic and Critics’ Choice) are the dominant predictors in
+the random forest model, while film metadata (runtime and release year)
+contribute comparatively less to the model’s performance.</p>
+<p>Boxplot Diagnostics The boxplots of the residuals further illustrate
+key differences in model behavior. For the linear regression model, the
+residuals range approximately from –5 to +5, with the median located
+slightly above zero (around 0.2). While most residuals fall within a
+narrow central band, a noticeable outlier appears near –17, indicating a
+substantial underestimation for at least one observation. This suggests
+the presence of at least one influential point that the linear model
+fails to capture adequately.</p>
+<p>The random forest model displays a narrower residual range, roughly
+from 0 to 3, with the median again close to 0.2, implying mild overall
+bias. Although the residual distribution is more compact—consistent with
+the model’s stronger predictive accuracy—several outliers remain
+visible, notably around –18 and –8, showing that the model still
+struggles with a few extreme cases, albeit far less frequently than the
+linear model.</p>
+<p>Overall, the boxplots reinforce the conclusion that the random forest
+produces smaller, more tightly distributed residuals, while the linear
+regression model exhibits larger dispersion and more severe outliers,
+indicating weaker overall fit and greater sensitivity to influential
+observations.</p>
+</div>
+<div id="further-model-diagnostics" class="section level3">
+<h3>4.2 Further model diagnostics</h3>
+<pre class="r"><code># Cook&#39;s distance (identification of influential points)
+plot(model_lm, which = 4)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-32-1.png" width="672" /></p>
+<pre class="r"><code># VIF Multicollinearity diagnostics
+library(car)
+vif(model_lm)</code></pre>
+<pre><code>##       run_time   release_year     metacritic critics_choice 
+##       1.066822       1.199150       4.200091       4.274108</code></pre>
+<pre class="r"><code>#Breusch–Pagan test – checking for heteroscedasticity
+library(lmtest)
+bptest(model_lm)</code></pre>
+<pre><code>## 
+##  studentized Breusch-Pagan test
+## 
+## data:  model_lm
+## BP = 8.7, df = 4, p-value = 0.06905</code></pre>
+<pre class="r"><code>#Shapiro–Wilk test / Anderson–Darling – formalization of normal distribution
+shapiro.test(residuals(model_lm))</code></pre>
+<pre><code>## 
+##  Shapiro-Wilk normality test
+## 
+## data:  residuals(model_lm)
+## W = 0.94321, p-value = 0.252</code></pre>
+<pre class="r"><code>#Autocorrelation test (Durbin–Watson)
+dwtest(model_lm)</code></pre>
+<pre><code>## 
+##  Durbin-Watson test
+## 
+## data:  model_lm
+## DW = 2.1115, p-value = 0.4598
+## alternative hypothesis: true autocorrelation is greater than 0</code></pre>
+<pre class="r"><code>#Partial residual / component–plus–residual plots
+crPlots(model_lm)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-32-2.png" width="672" /></p>
+<pre class="r"><code>#Random forest model diagnostics
+plot(model_rf)</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-32-3.png" width="672" /></p>
+<p>Overall, the statistical diagnostic tests indicate that the linear
+regression model meets the key regression assumptions reasonably
+well.</p>
+<p>The Breusch–Pagan test provides borderline evidence for
+heteroskedasticity (p = 0.069), suggesting that variance may not be
+perfectly constant, although the violation is not statistically
+significant at the 5% level.</p>
+<p>The Shapiro–Wilk test shows no departure from residual normality (p =
+0.252).</p>
+<p>The Durbin–Watson statistic indicates no autocorrelation in the
+residuals (DW = 2.11, p = 0.46).</p>
+<p>These results support the general adequacy of the linear model,
+although slight heteroskedasticity remains a potential concern and
+justifies the comparison with the random forest model.</p>
+<p>Cook’s Distance Cook’s distance was examined to identify observations
+with a disproportionately large influence on the fitted linear
+regression model. Three observations showed notably elevated Cook’s
+distance values (approximately 0.30, 0.40, and 0.90). While values above
+1.0 are commonly considered clear indicators of problematic leverage,
+observations approaching this threshold may still exert substantial
+influence on coefficient estimates.</p>
+<p>In this case, the point with a Cook’s distance close to 0.90 is of
+particular concern, as it suggests that removing this observation could
+lead to meaningful changes in the estimated regression parameters. The
+other two influential points (≈0.30 and ≈0.40) exert moderate influence
+but remain below typical cutoffs. Taken together, these diagnostics
+reinforce earlier findings from the residual and leverage plots: a small
+number of influential outliers are present, and their effects should be
+considered when interpreting the model.</p>
+<p>Random Forest – Model Diagnostics The additional diagnostic plot for
+the random forest model shows the relationship between predicted values
+and error estimates. The curve starts with a steep vertical drop around
+zero, followed by a gradual upward trend that extends toward an error
+level of approximately 100. Beyond this point, the line stabilizes into
+a near‑horizontal segment. Overall, the curve appears slightly jagged,
+reflecting the inherent variability of bootstrap aggregation.</p>
+<p>This pattern is typical for random forest models:</p>
+<p>the initial steep section indicates high sensitivity to small
+prediction errors near zero,</p>
+<p>the gradual upward drift suggests increasing error variance for
+larger fitted values,</p>
+<p>while the final flattening indicates regions where prediction errors
+stabilize across trees.</p>
+<p>The mild jaggedness is not problematic; it reflects the
+non‑parametric, ensemble‑based nature of the model rather than any
+violation of assumptions. Overall, the plot does not reveal structural
+issues that would undermine the reliability of the random forest
+predictions.</p>
+</div>
+</div>
+<div id="conclusions" class="section level2">
+<h2>5. Conclusions</h2>
+<p>Overall, the analyses suggest that both the linear regression and the
+random forest model capture meaningful structure in the data, but they
+differ substantially in how they handle nonlinearity, outliers, and
+residual behavior. The linear regression model shows generally
+acceptable statistical assumptions: the Breusch–Pagan test indicates no
+strong evidence of heteroskedasticity, the Shapiro–Wilk test suggests
+that residuals do not significantly deviate from normality, and the
+Durbin–Watson statistic points to the absence of problematic
+autocorrelation. However, multiple diagnostics consistently highlight
+three influential outliers, confirmed by Cook’s distance values
+approaching or exceeding commonly used thresholds. These observations
+materially affect the fitted trend and contribute to curvature, uneven
+residual spread, and instability in several diagnostic plots. It is also
+important to note that the dataset is relatively small, which limits the
+statistical power of assumption tests and increases the sensitivity of
+the linear model to influential points. This indicates that while the
+linear model is interpretable and statistically sound in its core
+assumptions, its fit is sensitive to influential data points and
+potential nonlinear patterns.</p>
+<p>In contrast, the random forest model shows high predictive stability
+and strong performance across feature importance metrics. Its residuals
+cluster tightly around zero with fewer extreme deviations, and error
+patterns remain relatively consistent across boosted trees. This
+suggests that random forest is more robust to outliers and captures
+nonlinear relationships that the linear model cannot represent. The
+model’s behavior over iterations also indicates that predictive error
+stabilizes early, supporting the reliability of the final fit.</p>
+<p>Taken together, these results highlight several key insights. First,
+outliers matter: a small number of influential observations
+substantially distort the linear regression model while leaving the
+tree‑based model comparatively unaffected. Second, nonlinearity is
+present: curvature in multiple diagnostic plots implies that linearity
+may not fully describe the underlying data-generating process. Third,
+model choice depends on purpose: if interpretability and classical
+inference are priorities, linear regression remains useful but requires
+attention to influential observations. If predictive performance and
+robustness are the primary goals, the random forest model offers a
+clearer advantage.</p>
+<p>In summary, the models provide complementary perspectives: the linear
+regression highlights where traditional assumptions begin to fail, and
+the random forest demonstrates how flexible, nonlinear methods can
+overcome those limitations. Both models contribute to understanding the
+structure of the data, but the tree-based approach appears better suited
+for prediction and handling irregularities such as outliers and
+nonlinear effects.</p>
+</div>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

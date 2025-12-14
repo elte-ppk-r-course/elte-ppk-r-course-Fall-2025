@@ -32,7 +32,10 @@ Note: There are several different ways to solve these tasks, feel free to come u
 Read the cocktail dataset from: <https://github.com/nthun/cocktail-balance> You can also find the codebook there.
 
 ```{r}
+library(tidyverse)
+library(readr)
 
+cocktails <- read_tsv("https://raw.githubusercontent.com/nthun/cocktail-balance/master/cocktail_data.tsv")
 ```
 
 ## 2. Transform the data table and clean the ingredient variable!
@@ -40,7 +43,167 @@ Read the cocktail dataset from: <https://github.com/nthun/cocktail-balance> You 
 The ingredients are currently in a single cell for each cocktail. It would be better to put them in separate rows. Also, the variable should be cleaned of all quantities (e.g. 1/2 oz, 2 dashes, etc.), and the indicator of alcohol content (e.g. 47.3% abv). You will need to use this cleaned table in later tasks.
 
 ```{r}
+library(dplyr)
+library(stringr)
+library(tidyr)
 
+cocktails_clean <- cocktails %>%
+  mutate(ingredients = as.character(ingredients)) %>%
+
+  # Removing HTML tags
+  mutate(ingredients = str_replace_all(ingredients, "<br\\s*/?>", ","),
+         ingredients = str_replace_all(ingredients, "<[^>]+>", ",")) %>%
+
+  # Cleaning Unicode and non-ASCII characters 
+  mutate(
+    ingredients = str_replace_all(ingredients, "\\\\u[0-9a-fA-F]{4}", " "),
+    ingredients = str_replace_all(ingredients, "[^\\x00-\\x7F]", " ")
+  ) %>%
+
+  # Removal of fractions (1/2, 3/4, etc.)
+  mutate(ingredients = str_replace_all(ingredients, "\\b\\d+\\s*/\\s*\\d+\\b", " ")) %>%
+
+  # Standardization of bad separators 
+  mutate(ingredients = str_replace_all(ingredients, "[/\\\\]+", ",")) %>%
+
+  # Removal of lonely numbers 
+  mutate(ingredients = str_replace_all(ingredients,
+                                       "(^|,|\\n)\\s*\\.?\\s*\\d+\\s*\\.?\\s*(,|$)",
+                                       ",")) %>%
+
+  # Removal of quantities, alcohol % and parentheses
+  mutate(
+    ingredients = str_remove_all(ingredients, "\\([^\\)]*\\)"),       # ( ... )
+    ingredients = str_remove_all(ingredients, "[0-9]+\\.?[0-9]*%\\s*abv"),  # 47% abv
+    ingredients = str_remove_all(
+      ingredients,
+      "\\b\\d+\\s*(oz|ml|cl|tsp|tbsp|bsp|cup|part|dash(?:es)?|barspoon|drop(?:s)?)s?\\b"
+    ),
+    ingredients = str_remove_all(ingredients, "\\b\\d+\\b")
+  ) %>%
+
+  # Break into multiple lines
+  separate_rows(ingredients, sep = "[,\\n;]") %>%
+
+  # Cleaning whitespace
+  mutate(
+    ingredients = str_squish(ingredients),
+    ingredients = str_trim(ingredients),
+    ingredients = str_to_lower(ingredients)
+  ) %>%
+
+  # Filtering out junk lines 
+  filter(
+    ingredients != "",
+    !str_detect(ingredients, "^[\\d\\.\\s]+$"),
+    nchar(ingredients) > 1,
+    !str_detect(ingredients, "^\\W+$")
+  ) %>%
+
+  # Some common fixes
+  mutate(ingredients = str_replace_all(ingredients, "^lemon\\s*juice$", "lemon juice"),
+         ingredients = str_replace_all(ingredients, "^lime\\s*juice$", "lime juice")) %>%
+
+  distinct(name, ingredients, .keep_all = TRUE) %>%
+
+  # Second Cleaning round
+  mutate(ingredients = str_replace_all(ingredients, "(^|,)\\s*\\d+\\s*\\.\\s*", ",")) %>%
+  mutate(ingredients = str_squish(ingredients)) %>%
+  mutate(
+    ingredients = str_remove(ingredients, "^\\d+\\s*"),
+    ingredients = str_remove(ingredients, "^\\.*\\s*")
+  ) %>%
+
+  # Further uniform quantity removal
+  mutate(
+    ingredients = str_remove_all(
+      ingredients,
+      "\\b(oz|ml|cl|tsp|tbsp|bsp|cup|part|dash(?:es)?|barspoon|drop(?:s)?)\\b"
+    ),
+    ingredients = str_squish(ingredients)
+  ) %>%
+  filter(ingredients != "") %>%
+
+  # Final cleaning
+  mutate(
+    ingredients = str_remove_all(
+      ingredients,
+      "\\boz\\b|\\bml\\b|\\bcl\\b|\\btsp\\b|\\btbsp\\b|\\bbsp\\b|\\bcup\\b|\\bpart\\b|\\bdash(?:es)?\\b|\\bbarspoon\\b|\\bdrops?\\b"
+    ),
+    ingredients = str_squish(ingredients),
+    ingredients = str_trim(ingredients)
+  ) %>%
+  filter(ingredients != "")
+
+library(dplyr)
+library(stringr)
+
+# Redefinition of necessary variables
+units_pattern <- "oz|ml|cl|tsp|tbsp|bsp|cup|part|dash|dashes|barspoon|drop|drops"
+
+problems <- list(
+  numbers   = cocktails_clean %>% filter(str_detect(ingredients, "\\d")),
+  units     = cocktails_clean %>% filter(str_detect(ingredients, units_pattern)),
+  html      = cocktails_clean %>% filter(str_detect(ingredients, "<[^>]+>")),
+  non_ascii = cocktails_clean %>% filter(str_detect(ingredients, "[^\\x00-\\x7F]")),
+  symbols   = cocktails_clean %>% filter(str_detect(ingredients, "^\\W+$")),
+  empty     = cocktails_clean %>% filter(ingredients == "" | is.na(ingredients)),
+  short     = cocktails_clean %>% filter(nchar(ingredients) < 2)
+)
+
+lapply(problems, function(x) nrow(x))
+```
+
+```{r}
+# Cleaning further
+cocktails_clean %>%
+  filter(str_detect(ingredients, units_pattern)) %>%
+  distinct(ingredients)
+cocktails_clean <- cocktails_clean %>%
+  mutate(
+    ingredients = str_remove_all(
+      ingredients,
+      "\\b(oz|ml|cl|tsp|tbsp|bsp|cup|part|dash(?:es)?|barspoon|drop(?:s)?)\\b"
+    ),
+    ingredients = str_squish(ingredients)
+  )
+```
+
+```{r}
+library(dplyr)
+library(stringr)
+
+# Redefinition of necessary variables
+units_pattern <- "oz|ml|cl|tsp|tbsp|bsp|cup|part|dash|dashes|barspoon|drop|drops"
+
+problems <- list(
+  numbers   = cocktails_clean %>% filter(str_detect(ingredients, "\\d")),
+  units     = cocktails_clean %>% filter(str_detect(ingredients, units_pattern)),
+  html      = cocktails_clean %>% filter(str_detect(ingredients, "<[^>]+>")),
+  non_ascii = cocktails_clean %>% filter(str_detect(ingredients, "[^\\x00-\\x7F]")),
+  symbols   = cocktails_clean %>% filter(str_detect(ingredients, "^\\W+$")),
+  empty     = cocktails_clean %>% filter(ingredients == "" | is.na(ingredients)),
+  short     = cocktails_clean %>% filter(nchar(ingredients) < 2)
+)
+
+lapply(problems, function(x) nrow(x))
+```
+
+```{r}
+# Checking inspection
+cocktails_clean %>%
+  filter(str_detect(ingredients, units_pattern)) %>%
+  distinct(ingredients)
+```
+
+```{r}
+Checking again
+units_pattern <- "\\b(oz|ml|cl|tsp|tbsp|bsp|cup|part|dash(?:es)?|barspoon|drops?)\\b"
+check_units <- cocktails_clean %>% 
+  filter(str_detect(ingredients, units_pattern)) %>% 
+  distinct(ingredients)
+
+check_units
 ```
 
 ## 3. All ingredients in alphabetical order
@@ -48,7 +211,11 @@ The ingredients are currently in a single cell for each cocktail. It would be be
 Before opening the bar, you need to find a reliable supplier that has all the ingredients. You need to send a list of all possible ingredients you will need. They don't need the quantities (i.e. how many of these are needed), just the names of the ingredients.
 
 ```{r}
-
+# 3. All ingredients in alphabetical order
+ingredients_list <- cocktails_clean %>%
+  distinct(ingredients) %>%    
+  arrange(ingredients)  
+View(ingredients_list)
 ```
 
 ## 4. Number of unique ingredients
@@ -56,7 +223,12 @@ Before opening the bar, you need to find a reliable supplier that has all the in
 How many different ingredients you will need?
 
 ```{r}
+# 4. Number of unique ingredients
+unique_ingredients_count <- cocktails_clean %>%
+  distinct(ingredients) %>%
+  nrow()
 
+unique_ingredients_count
 ```
 
 ## 5. What are the top 10 ingredients?
@@ -64,7 +236,12 @@ How many different ingredients you will need?
 What are the 10 most frequently used ingredients? If there are ties, you can list more than 10.
 
 ```{r}
+# 5. What are the top 10 ingredients?
+top_ingredients <- cocktails_clean %>%
+  count(ingredients, sort = TRUE) %>%   
+  filter(n >= 10 | row_number() <= 10)  
 
+top_ingredients
 ```
 
 ## 6. Which cocktail(s) has/have the most ingredients?
@@ -72,7 +249,28 @@ What are the 10 most frequently used ingredients? If there are ties, you can lis
 Count the number of ingredients and filter all the cocktails that has that many.
 
 ```{r}
+## 6. Which cocktail(s) has/have the most ingredients?
 
+# 1. Count the number of ingredients in each cocktail
+cocktail_ingredient_count <- cocktails_clean %>%
+  group_by(name) %>%
+  summarise(ingredient_count = n(), .groups = 'drop')
+
+# 2. Find the maximum number of ingredients
+max_ingredients <- max(cocktail_ingredient_count$ingredient_count)
+
+# 3. Filter out cocktails that have this many ingredients
+cocktails_with_most_ingredients <- cocktail_ingredient_count %>%
+  filter(ingredient_count == max_ingredients)
+
+# .4. Displaying results
+cocktails_with_most_ingredients
+
+# 5. Ingredients in detail
+detailed_result <- cocktails_clean %>%
+  filter(name %in% cocktails_with_most_ingredients$name)
+
+detailed_result
 ```
 
 ## 7. How many ingredients appear in only one cocktail (rare ingredient)?
@@ -80,19 +278,51 @@ Count the number of ingredients and filter all the cocktails that has that many.
 Count all cocktails with only one ingredient, and
 
 ```{r}
+## 7. How many ingredients appear in only one cocktail (rare ingredient)?
 
+# 1. Counting the times each ingredient appears
+ingredient_counts <- table(cocktails_clean$ingredients)
+
+# 2. Filter out those that appear only once
+rare_ingredients <- ingredient_counts[ingredient_counts == 1]
+
+#3. How many rare ingredients are there?
+num_rare_ingredients <- length(rare_ingredients)
+
+# Result
+num_rare_ingredients
 ```
 
 ## 8. Which cocktail has an ingredient that is only used in one cocktail?
 
 ```{r}
+## 8. Which cocktail has an ingredient that is only used in one cocktail?
 
+# 1. Rare ingredients
+rare_ingredient_names <- names(rare_ingredients)
+
+# 2. Coctails with rare ingredients
+cocktails_with_rare_ingredients <- cocktails_clean %>%
+  filter(ingredients %in% rare_ingredient_names) %>%
+  distinct(name, ingredients) %>%  # csak a koktél és az összetevő
+  arrange(name)
+
+# 3. Result
+cocktails_with_rare_ingredients
 ```
 
 ## 9. What are the cocktails without rare ingredients?
 
 ```{r}
-  
+# 9. What are the cocktails without rare ingredients?
+
+cocktails_without_rare_ingredients <- cocktails_clean %>%
+  filter(!ingredients %in% rare_ingredient_names) %>%
+  distinct(name) %>%   
+  arrange(name)
+
+# Result
+cocktails_without_rare_ingredients 
 ```
 
 ## 10. Create a cheat sheet for the bartender!
@@ -108,7 +338,21 @@ tribble(~name, ~Lime, ~`White rum`, ~`Cane sugar`, ~`Coca-cola`, ~Mint, ~Soda,
 ```
 
 ```{r}
+library(tidyr)
+library(dplyr)
 
+# 1. Create the cheat sheet matrix
+cheat_sheet <- cocktails_clean %>%
+  mutate(value = "X") %>%  
+  pivot_wider(
+    names_from = ingredients,   
+    values_from = value,        
+    values_fill = ""            
+  ) %>%
+  arrange(name)                
+
+# 2. Result
+cheat_sheet
 ```
 
 
