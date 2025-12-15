@@ -58,7 +58,18 @@ Compare the model coefficients and the confidence intervals observed in this ass
 Read the datasets used in this assignment. Pay attention to the extensions of the datafiles.
 
 ```{r}
+### Loading required packages.
+library(haven)
+library(here)
+library(broom.mixed)
+library(lme4)
+library(lmerTest)
+library(ggfortify)
+library(performance)
 
+### Importing data.
+dataA <- read_sav(here("data", "assignment_4_dataset_A.sav"))
+dataB <- read_sav(here("data", "assignment_4_dataset_B.sav"))
 ```
 
 ## Exploratory data analysis
@@ -66,7 +77,37 @@ Read the datasets used in this assignment. Pay attention to the extensions of th
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+### Getting a summary of the variables in the A dataset.
+summary(dataA)
 
+### Checking the values of the `sex` variable.
+table(dataA$sex)
+
+### Checking the distribution of the numeric variables that are used in the model.
+ggplot(dataA, aes(pain)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(age)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(STAI_trait)) +
+  geom_histogram(bins=10)
+
+ggplot(dataA, aes(pain_cat)) +
+  geom_histogram(bins=10)
+qqnorm(dataA$pain_cat)
+
+ggplot(dataA, aes(cortisol_serum)) +
+  geom_histogram(bins=10)
+qqnorm(dataA$cortisol_serum)
+
+ggplot(dataA, aes(cortisol_saliva)) +
+  geom_histogram(bins=10)
+qqnorm(dataA$cortisol_saliva)
+
+ggplot(dataA, aes(mindfulness)) +
+  geom_histogram(bins=10)
+qqnorm(dataA$mindfulness)
 ```
 
 ## Correct coding errors
@@ -74,6 +115,113 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
-
+### The EDA revealed that the `sex` variable contained a `Male` value instead of the correct `male` form, so the two factor levels were collapsed into
+dataA <- dataA %>%
+  mutate(sex = factor(sex)) %>%
+  mutate(sex = fct_collapse(sex, male = c("male", "Male")))
 ```
 
+## Model diagnostics
+```{r}
+### Building the model.
+model1 <- lmer(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + (1 | hospital), data = dataA)
+
+### Checking for outliers in the model
+#### Checking the observations with the highest leverage.
+model1 %>%
+  augment() %>%
+  arrange(desc(.hat)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum, -hospital) %>%
+  head()
+
+#### Checking the observations with the highest Cook's distance.
+model1 %>%
+  augment() %>%
+  arrange(desc(.cooksd)) %>%
+  select(-age, -sex, -STAI_trait, -pain_cat, -mindfulness, -cortisol_serum, -hospital) %>%
+  head()
+
+### Based on the top `.hat` and `.cooksd` values, there are no observations that would have to be categorized as outliers, so no observations were removed fro the data.
+
+### Checking the normality assuption for the distirbution of the residuals.
+qqnorm(resid(model1))
+
+### Based on the Q-Q plot the residuals are distributed normally.
+
+### Checking the linearity assumption by plotting the residuals vs. the fitted values.
+resid_vs_fitted_plot <- ggplot(dataA, aes(fitted(model1), resid(model1))) +
+  geom_point() +
+  geom_smooth(se = FALSE) +
+  geom_hline(yintercept = 0)
+
+resid_vs_fitted_plot
+
+### Based on the plot, the linearity assumption stands, since the trendline of the plot follows the y=0 line nicely.
+```
+### Model results
+```{r}
+### Getting the model coefficients and the confidence intervals for the fixed effect predictors.
+coefs_table <- tidy(model1, conf.int = TRUE) %>%
+  filter(effect == "fixed")
+
+### The model coefficients of the fixed effect predictors and their respective confidence intervals can be seen in the table below.
+coefs_table %>%
+  select(term, estimate, conf.low, conf.high)
+
+
+### Getting the variance components of the random intercept and the residuals.
+VarCorr(model1)
+
+### The standard deviation of the random intercept (hospital-ID) is 0.560 which corresponds to a variance of 0,313 (0.56^2). The standard deviation of the residuals is 1.219, meaning a variance of 1.486.
+
+### Calculating the marginal and conditional R^2 values.
+r2_nakagawa(model1)
+
+### The marginal R^2 of the model is 0.317 which means that the fixed effects explain 31.7% of the variance in the predicted variable (pain). The conditional R^2 is 0.436, so the fixed and random effects together explain 43.6% of the variance, which means between-hospital differences explain an additional 11.9% of the variance in pain.
+```
+## Using the model coefficients to predict pain in datafile B.
+```{r}
+### Running an exploratory data analysis to investigate dataset B and checking for coding errors.
+#### Getting a summary of the variables in the B dataset.
+summary(dataB)
+
+#### Checking the values of the `sex` variable in dataset b.
+table(dataB$sex)
+
+#### Checking the distribution of the numeric variables that are used in the model in dataset B.
+ggplot(dataB, aes(pain)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(age)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(STAI_trait)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(pain_cat)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(cortisol_serum)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(cortisol_saliva)) +
+  geom_histogram(bins=10)
+
+ggplot(dataB, aes(mindfulness)) +
+  geom_histogram(bins=10)
+
+#### The EDA did not reveal any coding errors in dataset B.
+
+### Predicting pain in datafile B using the model. 
+predictions <- predict(model1, newdata = dataB, re.form = NA)
+
+### Calculating RSS and TSS.
+rss <- sum((dataB$pain - predictions)^2)
+tss <- sum((dataB$pain - mean(dataB$pain))^2)
+
+### Calculating observed R^2 for data B
+R2_B <- 1 - rss / tss
+R2_B
+```
+### Report
+The observed R^2 on data B is 0.350, which means that the model coefficients calculated on dataset A explain about 35% of the variance in postoperative pain in dataset B. Comparing this to the marginal R^2  and conditional R^2 values of dataset A (marginal R^2 = 0.317 and conditional R^2 = 0.436), we can say that the model generalizes well, but leaving out the random effect (hospital) on dataset B results in a lower amount of the variance explained than when both the fixed and random effects were taken into account, which can be expected, and means that the random effect gives us significant additional information in explaining the variance in postoperative pain.

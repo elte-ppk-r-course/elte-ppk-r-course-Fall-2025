@@ -32,6 +32,8 @@ Note: There are several different ways to solve these tasks, feel free to come u
 Read the cocktail dataset from: <https://github.com/nthun/cocktail-balance> You can also find the codebook there.
 
 ```{r}
+### reading data from current working directory
+cocktails <- read_tsv("cocktail_data.tsv")
 
 ```
 
@@ -40,7 +42,45 @@ Read the cocktail dataset from: <https://github.com/nthun/cocktail-balance> You 
 The ingredients are currently in a single cell for each cocktail. It would be better to put them in separate rows. Also, the variable should be cleaned of all quantities (e.g. 1/2 oz, 2 dashes, etc.), and the indicator of alcohol content (e.g. 47.3% abv). You will need to use this cleaned table in later tasks.
 
 ```{r}
+### separating the ingredients column into one row per ingredient
+cocktails_long <- cocktails %>%
+  separate_rows(ingredients, sep = "<br/>")
 
+cocktails_long$ingredients
+
+### I've noticed that the 33rd, 71st and 94th row of `ingredients` contains a mistake (the characters separating the different ingredients should be <br/> but it is <b4/> in row 94, and <br> in rows 33 and 71 ) so I corrected those mistakes
+cocktails_long <- cocktails_long %>%
+  separate_rows(ingredients, sep = "<br>")
+
+cocktails_long <- cocktails_long %>%
+  separate_rows(ingredients, sep = "<b4/>")
+
+### checking the final `ingredients` column, making sure there are no more mistakes
+cocktails_long$ingredients
+
+### removing the quantities and alcohol content indicators
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*oz "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*drops "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*drop "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*dashes "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*dash "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, ".*bsp "))
+
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = str_remove(ingredients, " \\(.*"))
+
+cocktails_long$ingredients
 ```
 
 ## 3. All ingredients in alphabetical order
@@ -48,7 +88,20 @@ The ingredients are currently in a single cell for each cocktail. It would be be
 Before opening the bar, you need to find a reliable supplier that has all the ingredients. You need to send a list of all possible ingredients you will need. They don't need the quantities (i.e. how many of these are needed), just the names of the ingredients.
 
 ```{r}
+### making the ingredients variable into a factor and printing factor levels
 
+ingr_factor <- factor(cocktails_long$ingredients)
+
+levels(ingr_factor)
+
+### I've noticed that there is a `gin` factor level and a `gin ` factor level with a space, so I put them into the same factor called `gin`
+cocktails_long <- cocktails_long %>%
+  mutate(ingredients = fct_collapse(ingredients, gin=c("gin", "gin ")))
+
+### creating the ingredients factor again with the errors corrected and printing the levels
+ingr_factor <- factor(cocktails_long$ingredients)
+
+levels(ingr_factor)
 ```
 
 ## 4. Number of unique ingredients
@@ -56,7 +109,8 @@ Before opening the bar, you need to find a reliable supplier that has all the in
 How many different ingredients you will need?
 
 ```{r}
-
+### getting the number of ingredients (number of levels of ingredients factor)
+nlevels(ingr_factor)
 ```
 
 ## 5. What are the top 10 ingredients?
@@ -64,6 +118,20 @@ How many different ingredients you will need?
 What are the 10 most frequently used ingredients? If there are ties, you can list more than 10.
 
 ```{r}
+### creating a table about how often each ingredient occurs and sorting it in descending order
+ingr_table <- sort(table(cocktails_long$ingredients), decreasing = TRUE)
+
+### finding out how many times the 10th most common ingredient occurs
+ingr_table[10]
+
+### getting rid of every ingredient that appears less than 6 times (since the 10th most common ingredient appears 6 times)
+cocktails_long_top10 <- cocktails_long %>%
+  mutate(ingredients = fct_lump_min(ingredients, 6)) %>%
+  filter(ingredients != "Other") %>%
+  mutate(ingredients = fct_drop(ingredients))
+
+### printing the factor levels of the ingredients variable of the new data frame containing only the ingredients occuring at least 6 times
+levels(cocktails_long_top10$ingredients)
 
 ```
 
@@ -72,7 +140,18 @@ What are the 10 most frequently used ingredients? If there are ties, you can lis
 Count the number of ingredients and filter all the cocktails that has that many.
 
 ```{r}
+### since each cocktail appears in as many rows as it has ingredients, counting how many times a cocktail's name appears gives us the number of ingredients it has
+number_of_ingr <- sort(table(cocktails_long$name), decreasing = TRUE)
 
+number_of_ingr
+
+### the cocktails with the most ingredients have 6 ingredients each, so I filtered to the cocktails whose name appears at least 6 times and printed the levels of the `name` factor variable
+cocktails_most_ingr <- cocktails_long %>%
+  mutate(name = fct_lump_min(name, 6)) %>%
+  filter(name != "Other") %>%
+  mutate(name = fct_drop(name))
+
+levels(cocktails_most_ingr$name)
 ```
 
 ## 7. How many ingredients appear in only one cocktail (rare ingredient)?
@@ -80,19 +159,53 @@ Count the number of ingredients and filter all the cocktails that has that many.
 Count all cocktails with only one ingredient, and
 
 ```{r}
+### creating a variable that counts how many times each ingredient appears
+cocktails_long_numbers <- cocktails_long %>%
+  mutate(n = 1) %>%
+  group_by(ingredients) %>%
+  mutate(ingr_appears = sum(n))
 
+### creating a variable that counts how many ingredients each cocktail has
+cocktails_long_numbers <- cocktails_long_numbers %>%
+  group_by(name) %>%
+  mutate(sum_ingr = sum(n))
+
+cocktails_one <- cocktails_long_numbers %>%
+  filter(sum_ingr == 1)
+
+### printing `cocktails_one` shows that there are no cocktails with one ingredient only
+cocktails_one
 ```
 
 ## 8. Which cocktail has an ingredient that is only used in one cocktail?
 
 ```{r}
+### creating a tibble only containing the cocktails that have a rare ingredient and making the `name` variable a factor
+cocktails_rare_ingr <- cocktails_long_numbers %>%
+  filter(ingr_appears == 1) %>%
+  mutate(name = as.factor(name))
 
+### printing the factor levels of `name` in the new tibble, to get the list of cocktails containing a rare ingredient
+levels(cocktails_rare_ingr$name)
 ```
 
 ## 9. What are the cocktails without rare ingredients?
 
 ```{r}
-  
+### creating a vector named `rare_cocktails` containing all cocktails with a rare ingredient
+rare_cocktails <- levels(cocktails_rare_ingr$name)
+
+### creating a tibble containing all cocktails that are not on the list of cocktails with a rare ingredient
+cocktails_no_rare_ingr <- cocktails_long_numbers %>%
+  mutate(name = fct_other(name, drop = rare_cocktails)) %>%
+  filter(name != "Other") %>%
+  mutate(name = fct_drop(name))
+
+### creating a vector named `not_rare_cocktails` containing the names of cocktails that do not have a rare ingredient
+not_rare_cocktails <- levels(cocktails_no_rare_ingr$name)
+
+### printing the vector with the names of the cocktails not containing a rare ingredient
+not_rare_cocktails
 ```
 
 ## 10. Create a cheat sheet for the bartender!
@@ -108,6 +221,17 @@ tribble(~name, ~Lime, ~`White rum`, ~`Cane sugar`, ~`Coca-cola`, ~Mint, ~Soda,
 ```
 
 ```{r}
+### creating an empty matrix
+
+
+ingr_table <- as.data.frame.matrix(table(cocktails_long$name, cocktails_long$ingredients))
+
+ingr_table <- ingr_table %>%
+  mutate(across(everything(), ~ case_when(. == 1 ~ "X",
+            . == 0 ~ "")))
+
+ingr_table
+
 
 ```
 
