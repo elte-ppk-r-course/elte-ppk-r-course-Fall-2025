@@ -142,27 +142,42 @@ data <- data %>%
 ##### Getting a summary of all the variables in the dataset.
 summary(data)
 
-##### checking the distribution of the numeric variables that are used in the complex model
+##### Checking the distribution of the numeric variables that are used in the complex model.
 ggplot(data, aes(pain)) +
   geom_histogram(bins=10)
+
 
 ggplot(data, aes(age)) +
   geom_histogram(bins=10)
 
+
 ggplot(data, aes(STAI_trait)) +
   geom_histogram(bins=10)
+
 
 ggplot(data, aes(pain_cat)) +
   geom_histogram(bins=10)
 
+qqnorm(data$pain_cat)
+
+
 ggplot(data, aes(cortisol_serum)) +
   geom_histogram(bins=10)
+
+qqnorm(data$cortisol_serum)
+
 
 ggplot(data, aes(cortisol_saliva)) +
   geom_histogram(bins=10)
 
+qqnorm(data$cortisol_saliva)
+
+
 ggplot(data, aes(mindfulness)) +
   geom_histogram(bins=10)
+
+qqnorm(data$mindfulness)
+
 
 table(data$sex)
 ```
@@ -242,8 +257,11 @@ vif(complex_model)
 
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
+#### Decision
+Since the two variables measuring cortisol (`cortisol_saliva` and `cortisol_seum`) are above the threshold for acceptable VIF value, one of them should be removed from the model. Based on their description, serum cortisol is more reliable, so saliva cortisol will be removed from the model. No other predictors were removed since there were no significant problems with normality, linearity of the relationship, or homoscedasticity. 
+
 ```{r}
-##### Since the two variables measuring cortisol (`cortisol_saliva` and `cortisol_seum`) are above the threshold for acceptable VIF value, one of them should be removed from the model. Based on their description, serum cortisol is more reliable, so saliva cortisol will be removed from the model. 
+##### Creating the updated model. 
 complex_model2 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data = data)
 ```
 
@@ -299,7 +317,7 @@ Multicollinearity assumption
 ##### Checking the updated model for multicollinearity using vIF values.
 vif(complex_model2)
 
-##### There are no VIF values above the threshold, since we got rid of one of the variables measuring cortisol.
+##### There are no VIF values above the threshold, since we got rid of one of the variables measuring cortisol. The normality, linearity and homoscedasticity assumptions were also tested and showed no significant problems.
 ```
 
 ## Model comparison

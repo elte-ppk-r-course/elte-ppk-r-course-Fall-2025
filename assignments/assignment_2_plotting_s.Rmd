@@ -31,6 +31,37 @@ The 2020-09-22 TidyTueday datasets are about climbing expeditions. From the thre
 -   The bar colors use the viridis palette and light theme.
 
 ```{r}
+### getting the TidyTuesday datasets of 2020-09-22
+tuesdata <- tidytuesdayR::tt_load('2020-09-22')
+expeditions <- tuesdata$expeditions
+
+### transforming 'peak_name' variable into a factor
+expeditions <- expeditions %>%
+  mutate(peak_name = factor(peak_name))
+
+### removing NA answers
+
+expeditions <- expeditions %>%
+  filter(!is.na(peak_name))
+
+### getting the 15 most frequent peaks
+expeditions <- expeditions %>%
+  mutate(peak_name = fct_lump_n(peak_name, n=15))
+
+### dropping "Other"
+expeditions <- expeditions %>%
+  filter(peak_name != "Other")
+
+### creating the barplot
+barplot <- ggplot(expeditions, aes(fct_rev(fct_infreq(peak_name)), fill=season)) +
+  geom_bar() +
+  scale_fill_viridis_d() +
+  theme_light() +
+  theme(axis.title.y=element_blank(), legend.position = "bottom") +
+  labs(y="Number of expeditions") +
+  coord_flip()
+
+barplot
 
 ```
 
@@ -45,7 +76,28 @@ Notes:
 -   The line size is 1.2, the colors are from the brewer "Dark2" palette. The theme is set to minimal.
 
 ```{r}
+### getting the TidyTuesday dataset of 2019.02.19.
+phd_field <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2019/2019-02-19/phd_by_field.csv")
 
+### counting all phds by broad field (creating a tibble)
+sum_tibble <- phd_field %>%
+filter(!is.na(n_phds)) %>%
+group_by(broad_field, year) %>%
+summarize(sum_n_phds = sum(n_phds))
+
+### creating the plot
+library(scales)
+
+lineplot <- ggplot(sum_tibble, aes(year, sum_n_phds, color=broad_field)) +
+  geom_line(linewidth=1.2) +
+  theme_minimal() +
+  theme(axis.title=element_blank()) +
+  labs(color="Broad field", title="Number of awarded Ph.D.-s in the US by year") +
+  scale_color_brewer(palette="Dark2") +
+  scale_x_continuous(breaks=pretty_breaks()) +
+  scale_y_continuous(labels=comma_format())
+
+lineplot
 ```
 
 ## Task 3: Commute in the US
@@ -59,5 +111,45 @@ Notes:
 -   The point size is 2, . The theme is set to light.
 
 ```{r}
+### getting the TidyTuesday dataset of 2019.11.05.
+commute <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2019/2019-11-05/commute.csv")
+
+### selecting the relevant variables, deleting the irrelevant ones
+commute <- commute %>%
+  select(city, state, city_size, state_abb, state_region, mode, n)
+
+### pivoting the dataframe into wider format (so each city has one row and each row has a column for number of bikers and number of walkers)
+commute_wider <- commute %>%
+  pivot_wider(names_from = mode, values_from = n)
+
+### getting rid of NA answers
+
+commute_wider <- commute_wider %>%
+  filter(!is.na(Bike)) %>%
+  filter(!is.na(Walk))
+
+### creating a variable for the number of people biking and the number of people walking in each state
+sum_commute_wide <- commute_wider %>%
+  group_by(state_abb) %>%
+  mutate(sum_bike = sum(Bike), sum_walk = sum(Walk))
+
+### creating a list of states I want labeled
+states_to_label <- c("WY", "VT", "DE", "NH", "ND", "AK", "ME", "RI", "MT", "ID", "NE", "KS", "LA", "IA", "CT", "UT", "IN", "MI", "NJ", "OH", "MN", "AZ", "OR", "FL", "WA", "MA", "IL", "NY", "CA")
+  
+
+### creating scatterplot
+commute_plot <- ggplot(sum_commute_wide, aes(sum_walk, sum_bike, color = state_region)) +
+    geom_point(size=2) +
+    theme_light() +
+    scale_x_log10(labels = comma_format()) +
+    scale_y_log10(labels = comma_format(), breaks = 10^(2:5), limits = c(20, 150000)) +
+    expand_limits(y=0) +
+    labs(title = "Title number of people walking vs. biking to work in each USA state", 
+         x = "Number of ppl walking to work (log N)",
+         y = "Number of ppl biking to work (log N)",
+         color = "State region") +
+    geom_text(data = sum_commute_wide %>% filter(state_abb %in% states_to_label), aes(label = state_abb), color = "black", size = 3.5)
+    
+commute_plot
 
 ```

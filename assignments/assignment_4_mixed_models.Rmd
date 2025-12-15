@@ -95,15 +95,19 @@ ggplot(dataA, aes(STAI_trait)) +
 
 ggplot(dataA, aes(pain_cat)) +
   geom_histogram(bins=10)
+qqnorm(dataA$pain_cat)
 
 ggplot(dataA, aes(cortisol_serum)) +
   geom_histogram(bins=10)
+qqnorm(dataA$cortisol_serum)
 
 ggplot(dataA, aes(cortisol_saliva)) +
   geom_histogram(bins=10)
+qqnorm(dataA$cortisol_saliva)
 
 ggplot(dataA, aes(mindfulness)) +
   geom_histogram(bins=10)
+qqnorm(dataA$mindfulness)
 ```
 
 ## Correct coding errors
