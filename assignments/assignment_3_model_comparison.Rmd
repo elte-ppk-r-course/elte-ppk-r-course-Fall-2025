@@ -8,7 +8,7 @@ editor_options:
 
 In this lab assignment you are going to work with (simulated) data related to perioperative pain and its psychological and hormonal predictors. In the assignment you will assess the added benefit of including some psychological and hormonal predictors to the already established demographic predictors of pain.
 
-In this assignment you will set up a hierarchical regression model to predict postoperative pain after wisdom tooth surgery. 
+In this assignment you will set up a hierarchical regression model to predict postoperative pain after wisdom tooth surgery.
 
 # Research problem
 
@@ -20,31 +20,31 @@ Your first study in this area is related to assessing the influence of trait and
 
 Use the data file called ‘assignment_3_dataset’, from the 'data/' folder.
 
-You have collected data from 160 adults who were scheduled to undergo surgical extraction of the third mandibular molar (wisdom tooth surgery). Patients filled out a form in the waiting room before their surgery. The form contained questions about their sex, age, and weight, and psychological questionnaires assessing anxiety, pain catastrophizing, and mindfulness (see descriptions below). You also got blood samples and saliva samples from participants in the waiting room 5 minutes before their operations to determine the serum (a component of the blood) and salivary cortisol levels of participants. Participants were contacted 5 hours after the surgery to see how much pain they were experiencing. The __level of pain__ at that moment was recorded using a numerical rating scale using a __scale of 0 to 10__, where 0 means “no pain” and 10 means “worst pain I can imagine”. 
+You have collected data from 160 adults who were scheduled to undergo surgical extraction of the third mandibular molar (wisdom tooth surgery). Patients filled out a form in the waiting room before their surgery. The form contained questions about their sex, age, and weight, and psychological questionnaires assessing anxiety, pain catastrophizing, and mindfulness (see descriptions below). You also got blood samples and saliva samples from participants in the waiting room 5 minutes before their operations to determine the serum (a component of the blood) and salivary cortisol levels of participants. Participants were contacted 5 hours after the surgery to see how much pain they were experiencing. The **level of pain** at that moment was recorded using a numerical rating scale using a **scale of 0 to 10**, where 0 means “no pain” and 10 means “worst pain I can imagine”.
 
-__The State Trait Anxiety Inventory:__ T measures trait anxiety on a scale of 20 to 80, higher scores mean higher anxiety. Anxiety has been found in many studies to positively correlate with the level of pain experienced. This is __variable STAI_trait__ in the dataset.
+**The State Trait Anxiety Inventory:** T measures trait anxiety on a scale of 20 to 80, higher scores mean higher anxiety. Anxiety has been found in many studies to positively correlate with the level of pain experienced. This is **variable STAI_trait** in the dataset.
 
-__The Pain Catastrophizing Scale__ measures the extent of pain catastrophizing, which is characterized by a tendency to magnify the threat value of a pain stimulus and to feel helpless in the presence of pain, as well as by a relative inability to prevent or inhibit pain-related thoughts in anticipation of, during, or following a painful event. The total score on this scale ranges from 0 to 52, higher scores mean higher catastrophizing. Pain catastrophizing is one of the well-established predictors of clinical pain. This is __variable pain_cat__ in the dataset.
+**The Pain Catastrophizing Scale** measures the extent of pain catastrophizing, which is characterized by a tendency to magnify the threat value of a pain stimulus and to feel helpless in the presence of pain, as well as by a relative inability to prevent or inhibit pain-related thoughts in anticipation of, during, or following a painful event. The total score on this scale ranges from 0 to 52, higher scores mean higher catastrophizing. Pain catastrophizing is one of the well-established predictors of clinical pain. This is **variable pain_cat** in the dataset.
 
-__The Mindful Attention Awareness Scale (MAAS)__ measures dispositional mindfulness, which may be described as a tendency to turn attention to present-moment experiences in an open, non-judgmental way. The MAAS total score ranges from 1 to 6 (an average of the item scores), with higher scores representing higher dispositional mindfulness. Trait mindfulness has been theorized to serve as a protective factor against pain, as the individual would be more objective about their pain experience and tend to associate less discomfort, despair, and hopelessness to the pain-related sensations. This is __variable mindfulness__ in the dataset.
+**The Mindful Attention Awareness Scale (MAAS)** measures dispositional mindfulness, which may be described as a tendency to turn attention to present-moment experiences in an open, non-judgmental way. The MAAS total score ranges from 1 to 6 (an average of the item scores), with higher scores representing higher dispositional mindfulness. Trait mindfulness has been theorized to serve as a protective factor against pain, as the individual would be more objective about their pain experience and tend to associate less discomfort, despair, and hopelessness to the pain-related sensations. This is **variable mindfulness** in the dataset.
 
-__Cortisol__ is a stress hormone associated with acute and chronic stress. Cortisol levels are thought to be positively associated with pain experience. Cortisol can be __measured from both blood and the saliva__, although, serum cortisol is often regarded in medical research as more reliably related to stress (serum is a component of the blood plasma). These are __variables cortisol_serum__, and __cortisol_saliva__ in the dataset.
+**Cortisol** is a stress hormone associated with acute and chronic stress. Cortisol levels are thought to be positively associated with pain experience. Cortisol can be **measured from both blood and the saliva**, although, serum cortisol is often regarded in medical research as more reliably related to stress (serum is a component of the blood plasma). These are **variables cortisol_serum**, and **cortisol_saliva** in the dataset.
 
 # Research question
 
 Previous studies and meta-analyses showed that age and sex are often predictors of pain (age is negatively associated with pain, while sex is a predictor more dependent on the type of the procedure). You would like to determine the extent to which taking into account psychological and hormonal variables aside from the already used demographic variables would improve our understanding of postoperative pain.
 
-To answer this research question you will __need to compare two models__ (with a hierarchical regression). The __simpler model__ should contain __age and sex as predictors of pain__, while the __more complex model__ should contain the __predictors: age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures__. Notice that the predictors used in the simpler model are a subset of the predictors used in more complex model. __You will have to do model comparison to assess whether substantial new information was gained about pain in the more complex model compared to the simpler model.__  
+To answer this research question you will **need to compare two models** (with a hierarchical regression). The **simpler model** should contain **age and sex as predictors of pain**, while the **more complex model** should contain the **predictors: age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures**. Notice that the predictors used in the simpler model are a subset of the predictors used in more complex model. **You will have to do model comparison to assess whether substantial new information was gained about pain in the more complex model compared to the simpler model.**
 
 # What to report
 
-As usual, before you can interpret your model, you will need to run data and model diagnostics. First, check the variables included in the more complex model (age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures as predictors, and pain as an outcome) for __coding errors__, and the model itself for __influential outliers__ (for example using Cook’s distance). Furthermore, check the final model to see if the __assumptions of linear regression hold true__, that is, __normality__ (of the residuals), __linearity__ (of the relationship), __homogeneity of variance__ (also called homoscedasticity) and that there is no excess __multicollinearity__ (“uncorrelated predictors” in Navarro’s words). If you find anything amiss during these checks, make the appropriate decision or correction and report your findings and actions in your report. 
+As usual, before you can interpret your model, you will need to run data and model diagnostics. First, check the variables included in the more complex model (age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures as predictors, and pain as an outcome) for **coding errors**, and the model itself for **influential outliers** (for example using Cook’s distance). Furthermore, check the final model to see if the **assumptions of linear regression hold true**, that is, **normality** (of the residuals), **linearity** (of the relationship), **homogeneity of variance** (also called homoscedasticity) and that there is no excess **multicollinearity** (“uncorrelated predictors” in Navarro’s words). If you find anything amiss during these checks, make the appropriate decision or correction and report your findings and actions in your report.
 
-__Note:__ If you do any changes, such as exclude cases, or exclude predictors from the model, you will have to re-run the above checks for your final data and model.
+**Note:** If you do any changes, such as exclude cases, or exclude predictors from the model, you will have to re-run the above checks for your final data and model.
 
 Report the results of the simpler model and the more complex model. For both models you should report the model test statistics (adj.R2, F, df, and p value). Also, report the statistics describing the coefficients of the predictors in a table format (unstandardized regression coefficients and 95% confidence intervals, standardized regression coefficients (B and Beta values), and p values).
 
-Write up the regression equation of the more complex model in the form of 𝑌 = 𝑏0 + 𝑏1 ∗ X1 + 𝑏2 ∗ X2 +…+ bn * Xn, in which you use the actual regression coefficients of your models. (b0 stands for the intercept and b1, b2 … bn stand for the model coefficients for each of the predictors, and X1, X2, … Xn denote the predictors).
+Write up the regression equation of the more complex model in the form of 𝑌 = 𝑏0 + 𝑏1 ∗ X1 + 𝑏2 ∗ X2 +…+ bn \* Xn, in which you use the actual regression coefficients of your models. (b0 stands for the intercept and b1, b2 … bn stand for the model coefficients for each of the predictors, and X1, X2, … Xn denote the predictors).
 
 Compare the two models in terms of how much variance they explain of pain’s variability in the sample. Report Akaike information criterion (AIC) for both models and the F test statistic and p value of the likelihood ratio test comparing the two models.
 
@@ -59,17 +59,56 @@ In your discussion of the findings, briefly interpret the results of the above a
 Read the dataset used in this assignment. Pay attention to the extension of the datafile.
 
 ```{r}
-
+getwd()
+setwd("C:/Users/kolum/Documents/elte-ppk-r-course-Fall-2025/data")
+raw_data <- readxl::read_excel("assignment_3_dataset.xlsx")
+library(tidyverse)
+library(ggcorrplot)
 ```
 
-## Data and model diagnostics 
+## Data and model diagnostics
+
 ### Data diagnostics
+
 #### Descriptives of the variables
 
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+# what kind of variables we need:
+# age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures as predictors, and pain as an outcome
 
+# Checking the variables: pain: min = 0, max 10
+# STAI_trait = 20 to 80
+# pain_cat 0 to 52
+# mindfulness = 1 to 6
+# cortisol_serum - more reliable
+# cortisol_saliva - less reliable
+
+table(raw_data$STAI_trait)
+table(raw_data$pain) #needs to be filtered filter(pain <= 10)
+table(raw_data$pain_cat)
+table(raw_data$mindfulness) # needs to be filtered filter(mindfulness <= 6)
+table(raw_data$cortisol_serum)
+table(raw_data$cortisol_saliva)
+
+# simple model elements
+# age, sex
+
+table(raw_data$age)
+table(raw_data$sex) # recode the woman to female 
+
+# Plotting the variables distribution
+
+hist(raw_data$pain)
+hist(raw_data$STAI_trait)
+hist(raw_data$pain_cat)
+hist(raw_data$mindfulness)
+hist(raw_data$cortisol_serum)
+hist(raw_data$cortisol_saliva)
+hist(raw_data$age)
+
+boxplot(raw_data$cortisol_saliva)
 ```
 
 #### Correct coding errors
@@ -77,16 +116,31 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
-
+raw_data <- raw_data %>%
+  filter(pain <= 10) %>%
+  filter(mindfulness <= 6) %>%
+  mutate(sex = forcats::fct_recode(sex,
+                          female = "woman"))
 ```
 
 ### Model diagnostics
+
 #### Build the more complex model
 
 In order to test the more complex model for outliers and to test the assumptions first build the model.
 
 ```{r}
+# simpler model: age, sex : predictors, pain: outcome
+# complex model: 
+# **predictors: age, sex, STAI, pain catastrophizing, mindfulness, and cortisol measures**
 
+raw_data$sex <- as.factor(raw_data$sex)
+
+model_simple <- lm(pain ~ age + sex, data = raw_data)
+summary(model_simple)
+
+model_complex <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum +  cortisol_saliva, data = raw_data)
+summary(model_complex)
 ```
 
 #### Checking for influential outliers
@@ -94,7 +148,30 @@ In order to test the more complex model for outliers and to test the assumptions
 Check for outlier values in the model.
 
 ```{r}
+# Check the Cook`s distance for both models
 
+plot(model_simple, which = 4)
+plot(model_complex, which = 4)
+
+# Filter out the cases with 0,04 CD and save it as model_simple_1
+model_simple_1 <- raw_data %>%
+  mutate(cooks = cooks.distance(model_simple)) %>%
+  filter(cooks < 4 / n()) %>%
+  lm(pain ~ age + sex, data = .)
+
+summary(model_simple)
+plot(model_simple, which = 4)
+
+# Check the complex model
+
+model_complex <- raw_data %>%
+  mutate(cooks = cooks.distance(model_complex)) %>%
+  filter(cooks < 4 / n()) %>%
+  lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum +  cortisol_saliva, data = .)
+
+summary(model_complex)
+
+# Need to find a different method for having cooks distance results saved
 ```
 
 #### Checking assumptions
@@ -102,31 +179,73 @@ Check for outlier values in the model.
 Check the normality assumption.
 
 ```{r}
+# 1. Test of the simple model
+# Model residuals
+mod_simp_resid <- model_simple$residuals
+hist(mod_simp_resid)
 
+# We can see from the histogram that the residuals of our simple model are normally distributed
+qqnorm(mod_simp_resid)
+qqline(mod_simp_resid)
+
+# We can use Shapiro-Wilk test to check if there is a significant difference from normal distribution
+shapiro.test(mod_simp_resid)
+
+# Result:
+# There is no significant difference from normal distribution
+
+# 2. Test of the complex model
+
+# Model residuals
+mod_comp_resid <- model_complex$residuals
+hist(mod_comp_resid)
+
+# We can see from the histogram that the residuals of our simple model are normally distributed
+qqnorm(mod_comp_resid)
+qqline(mod_comp_resid)
+
+# We can use Shapiro-Wilk test to check if there is a significant difference from normal distribution
+shapiro.test(mod_comp_resid)
+
+# Result
+# There is no significant difference from normal distribution
 ```
 
 Check the linearity assumption.
 
 ```{r}
-
+plot(model_simple)
+plot(model_complex)
 ```
 
 Check the homoscedasticty assumption (homogeneity of variance).
 
 ```{r}
-
+plot(raw_data$pain)
 ```
 
 Check the multicollinearity assumption.
 
-(VIF above 5), or a VIF threshold of 3 is recommended in this paper: http://onlinelibrary.wiley.com/doi/10.1111/j.2041-210X.2009.00001.x/full
+(VIF above 5), or a VIF threshold of 3 is recommended in this paper: <http://onlinelibrary.wiley.com/doi/10.1111/j.2041-210X.2009.00001.x/full>
 
-Some info about VIF: 
-https://statisticalhorizons.com/multicollinearity
-http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis
+Some info about VIF: <https://statisticalhorizons.com/multicollinearity> <http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity-in-regression-analysis>
 
 ```{r}
+car::vif(model_simple)
+car::vif(model_complex)
 
+# We can see that the cortisol_serum and saliva has VIF values above 
+# 6 and 7 so we can drop the saliva one as i explains even less variance compared to serum
+
+# alternative models with cortisol_saliva and serum included/excluded
+
+model_complex_2 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness +  cortisol_saliva, data = raw_data)
+summary(model_complex_2)
+
+model_complex_3 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness +  cortisol_serum, data = raw_data)
+summary(model_complex_3)
+
+# Based on the results is better to keep the cortisol serum, as it shows to explain greater variance and its theoretically suggested too, being the more precise measurement from this 2
 ```
 
 ### Making decision based on model diagnostics
@@ -134,13 +253,24 @@ http://blog.minitab.com/blog/understanding-statistics/handling-multicollinearity
 If based on the assumption tests you decide to drop a predictor variable you should do that here. Create your updated model.
 
 ```{r}
-
+model_updated <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness +  cortisol_serum, data = raw_data)
+summary(model_updated)
 ```
 
 #### Checking outliers of the updated model
 
 ```{r}
+plot(model_updated, which = 4)
+raw_2_data <- raw_data %>%
+  mutate(cd = cooks.distance(model_updated))
 
+# we can exclude based on Cook`s distance the cases 80, 105 and 109
+
+cleaned_data <- raw_2_data %>%
+  filter(cd <= 0.04)
+
+model_updated <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness +  cortisol_serum, data = cleaned_data)
+summary(model_updated)
 ```
 
 #### Checking assumptions of the updated model
@@ -148,25 +278,54 @@ If based on the assumption tests you decide to drop a predictor variable you sho
 Normality assumption
 
 ```{r}
+mod_updated_resid <- model_updated$residuals
+hist(mod_comp_resid)
 
+# We can see from the histogram that the residuals of our simple model are normally distributed
+qqnorm(mod_updated_resid)
+qqline(mod_updated_resid)
+
+# We can use Shapiro-Wilk test to check if there is a significant difference from normal distribution
+shapiro.test(mod_updated_resid)
+
+
+# Result:
+# There is no significant difference from normal distribution
 ```
 
 Linearity assumption
 
 ```{r}
-
+plot(model_updated)
+# Linearity criteria is met
 ```
 
 Homoscedasticty assumption (homogeneity of variance)
 
 ```{r}
-
+plot(cleaned_data$pain)
+# Homoscedasticity assumption met
 ```
 
 Multicollinearity assumption
 
 ```{r}
+# Testing for multicollinearity assumption
+# We first need a dataset without the outcome
 
+mcoll_data <- subset(cleaned_data, select = - pain)
+
+# recode the sex values
+mcoll_data$sex_num <- ifelse(mcoll_data$sex == "male", 0, 1)
+
+mcoll_data <- mcoll_data %>%
+  select(- sex, - cd, - ID)
+
+corr_matrix = round(cor(mcoll_data), 2)
+
+# check for the cause of the error
+# It was the ID variable being present in the dataset
+#str(m_data)
 ```
 
 ## Model comparison
@@ -174,18 +333,121 @@ Multicollinearity assumption
 Create the simple model and get the results of the model that needs to be reported based on the What to report section.
 
 ```{r}
-
+model_s_updated <- lm(pain ~ age + sex, data = cleaned_data)
+summary(model_s_updated)
+confint(model_s_updated)
 ```
 
 Create the more complex model based on the results of the model diagnostics. Also, get the results that needs to be reported based on the What to report section.
 
 ```{r}
-
+model_updated <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness +  cortisol_serum, data = cleaned_data)
+summary(model_updated)
+confint(model_updated)
 ```
 
 Compare the two models.
 
 ```{r}
+anova(model_s_updated, model_updated)
+
+# We can test a middle block too, when we are not including any saliva measures, only demographic + psychological measures
+# Lets call it model_mid_updated
+# We can see that our model performance is higher while including the cortisl serum, so we can compare the simple and the complex models below
+
+model_mid_updated <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness, data = cleaned_data)
+summary(model_mid_updated)
+```
+
+# Summary report
+
+## Tables to report
+
+```{r}
+library(parameters)
+
+model_parameters(model_s_updated, standardized = "refit",  include_standardized = TRUE)
+model_parameters(model_updated, standardized = "refit",  include_standardized = TRUE)
 
 ```
 
+## AIC
+
+```{r}
+AIC(model_s_updated, model_updated)
+```
+
+## Comparison
+
+```{r}
+anova(model_s_updated, model_updated)
+# There is significant difference between the 2 models
+```
+
+## What to include in the table
+
+```{r}
+summary(model_updated)
+summary(model_s_updated)
+```
+
+```{r}
+jtools::summ(model_s_updated, confint = TRUE)
+```
+
+```{r}
+coef_table <- tidy(model_updated, conf.int = TRUE)
+```
+
+# Complex model table
+```{r}
+library(lm.beta)
+beta_vals <- lm.beta(model_updated)$standardized.coefficients
+
+coef_table <- coef_table %>%
+  mutate(Beta = beta_vals[term])
+
+coef_table %>%
+  select(term, estimate, conf.low, conf.high, Beta, p.value)
+
+coef(model_complex)
+```
+
+# Simple model table
+
+```{r}
+coef_simple <- tidy(model_s_updated, conf.int = TRUE)
+
+beta_vals_s <- lm.beta(model_s_updated)$standardized.coefficients
+
+coef_simple <- coef_simple %>%
+  mutate(Beta = beta_vals_s[term])
+
+coef_simple %>%
+  select(term, estimate, conf.low, conf.high, Beta, p.value)
+
+coef(model_s_updated)
+```
+
+# Model equation
+```{r}
+# The complex model predicts pain values as:
+# Pain = 1.97 − 0.0437 * Age + 0.377 * Sex_male + 0.0141 * STAI_trait + 0.0726 * Pain_cat − 0.161 * Mindfulness + 0.478 * Cortisol_serum
+```
+
+# Discussion
+```{r}
+# In this study we compared different models for explaining the pain experience of patients.
+# During the test process we dropped the cortisol_saliva measure from the more complex model, because of multicollinearity (cortisol serum and saliva had r value = 0.91)
+
+# In the simple model we included basic demographic measures such as age and sex to predict pain report by patients who were exposed to wisdom tooth surgery
+# Based on the results the model explains 7.2% of the variance (adjusted R2 = 0.072). F = 6.949, df = 151, p = 0.001. From the predictors only age was significant (p = 0.0002). As age was higher and participants thus older, it decreased the amount of pain reported (B = -0.08)
+
+# In the more complex model we included anxiety (STAI_trait), pain carastrophisation, mindfulness and cortisol measure (serum from blood).
+# In the first place 2 of the cortisol measures were present in the model, but after having not acceptable VIF value, due to multicollinearity we kept in the model the cortisol serum variable.
+# Based on the results the model explains 33.8% of the variance (adjusted R2 = 0.338). F = 14.03, df = 147, p = < 0.000. From the predictors the pain catastrophisation and the cortisol serum were significant.
+# In the complex model, pain catastrophysation predicts slighly higher pain (B = 0.073, p = 0.009) and cortisol serum predicts stronger increase (B = 0.478, p < 0.001).
+# Likelihood ratio testing confirmed that the complex model fit the data significantly better than the simpler model, F(4, 147) = 16.18, p < 0.001. AIC values also supported improved fit (simpler model AIC = 545.91, complex model AIC = 497.72).
+
+# These results indicate that psychological and biological factors contribute substantially to pain variability beyond demographic variables alone.
+```

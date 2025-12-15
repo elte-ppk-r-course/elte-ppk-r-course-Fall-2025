@@ -13,19 +13,19 @@ library(tidyverse)
 
 # Introduction
 
-This assignment is related to the previous lab assignment concerning perioperative pain and its psychological and hormonal predictors. Just like previously, you will set up linear model to predict postoperative pain after wisdom tooth surgery, but this time you will have to also take into account the fact that there is clustering in the data. 
+This assignment is related to the previous lab assignment concerning perioperative pain and its psychological and hormonal predictors. Just like previously, you will set up linear model to predict postoperative pain after wisdom tooth surgery, but this time you will have to also take into account the fact that there is clustering in the data.
 
 Your research paper on the effect of the psychological and hormonal predictors of postoperative pain was so successful, that you managed to secure research funding for a multi-site replication study. Here your collaborators collect data in the same way you did in the original study at 20 different hospital sites. The goal of the study is to increase the generalizability of your findings. You would like to assess the model coefficients and the overall predictive efficiency of the predictors in your model.
 
-As a reminder, here is the protocol for data collection: “You have collected data from adults who were scheduled to undergo surgical extraction of the third mandibular molar (wisdom tooth surgery). Patients filled out a form in the waiting room before their surgery. The form contained questions about their sex, age, and weight, and psychological questionnaires assessing anxiety, pain catastrophizing, and mindfulness (see descriptions below). You also got blood samples and saliva samples from participants in the waiting room 5 minutes before their operations to determine the serum (a component of the blood) and salivary cortisol levels of participants. Participants were contacted 5 hours after the surgery to see how much pain they were experiencing. The __level of pain__ at that moment was recorded using a numerical rating scale using a __scale of 0 to 10__, where 0 means “no pain” and 10 means “worst pain I can imagine”. 
+As a reminder, here is the protocol for data collection: “You have collected data from adults who were scheduled to undergo surgical extraction of the third mandibular molar (wisdom tooth surgery). Patients filled out a form in the waiting room before their surgery. The form contained questions about their sex, age, and weight, and psychological questionnaires assessing anxiety, pain catastrophizing, and mindfulness (see descriptions below). You also got blood samples and saliva samples from participants in the waiting room 5 minutes before their operations to determine the serum (a component of the blood) and salivary cortisol levels of participants. Participants were contacted 5 hours after the surgery to see how much pain they were experiencing. The **level of pain** at that moment was recorded using a numerical rating scale using a **scale of 0 to 10**, where 0 means “no pain” and 10 means “worst pain I can imagine”.
 
-__The State Trait Anxiety Inventory:__ T measures trait anxiety on a scale of 20 to 80, higher scores mean higher anxiety. Anxiety has been found in many studies to positively correlate with the level of pain experienced. This is __variable STAI_trait__ in the dataset. 
+**The State Trait Anxiety Inventory:** T measures trait anxiety on a scale of 20 to 80, higher scores mean higher anxiety. Anxiety has been found in many studies to positively correlate with the level of pain experienced. This is **variable STAI_trait** in the dataset.
 
-__The Pain Catastrophizing Scale__ measures the extent of pain catastrophizing, which is characterized by a tendency to magnify the threat value of a pain stimulus and to feel helpless in the presence of pain, as well as by a relative inability to prevent or inhibit pain-related thoughts in anticipation of, during, or following a painful event. The total score on this scale ranges from 0 to 52, higher scores mean higher catastrophizing. Pain catastrophizing is one of the well-established predictors of clinical pain. This is __variable pain_cat__ in the dataset.
+**The Pain Catastrophizing Scale** measures the extent of pain catastrophizing, which is characterized by a tendency to magnify the threat value of a pain stimulus and to feel helpless in the presence of pain, as well as by a relative inability to prevent or inhibit pain-related thoughts in anticipation of, during, or following a painful event. The total score on this scale ranges from 0 to 52, higher scores mean higher catastrophizing. Pain catastrophizing is one of the well-established predictors of clinical pain. This is **variable pain_cat** in the dataset.
 
-__The Mindful Attention Awareness Scale (MAAS)__ measures dispositional mindfulness, which may be described as a tendency to turn attention to present-moment experiences in an open, non-judgemental way. The MAAS total score ranges from 1 to 6 (an average of the item scores), with higher scores representing higher dispositional mindfulness. Trait mindfulness has been theorized to serve as a protective factor against pain, as the individual would be more objective about their pain experience and tend to associate less discomfort, despair, and hopelessness to the pain-related sensations. This is __variable mindfulness__ in the dataset.
+**The Mindful Attention Awareness Scale (MAAS)** measures dispositional mindfulness, which may be described as a tendency to turn attention to present-moment experiences in an open, non-judgemental way. The MAAS total score ranges from 1 to 6 (an average of the item scores), with higher scores representing higher dispositional mindfulness. Trait mindfulness has been theorized to serve as a protective factor against pain, as the individual would be more objective about their pain experience and tend to associate less discomfort, despair, and hopelessness to the pain-related sensations. This is **variable mindfulness** in the dataset.
 
-__Cortisol__ is a stress hormone associated with acute and chronic stress. Cortisol levels are thought to be positively associated with pain experience. Cortisol can be __measured from both blood and the saliva__, although, serum cortisol is often regarded in medical research as more reliably related to stress (serum is a component of the blood plasma). These are __variables cortisol_serum__, and __cortisol_saliva__ in the dataset.”
+**Cortisol** is a stress hormone associated with acute and chronic stress. Cortisol levels are thought to be positively associated with pain experience. Cortisol can be **measured from both blood and the saliva**, although, serum cortisol is often regarded in medical research as more reliably related to stress (serum is a component of the blood plasma). These are **variables cortisol_serum**, and **cortisol_saliva** in the dataset.”
 
 # Datasets
 
@@ -33,17 +33,17 @@ You will need two datasets for this assignment, datafile A and B. You can load t
 
 # Task
 
-First, fit a linear mixed model to estimate postoperative pain on datafile A. You should use the same fixed effect predictors as you used in your final model in the 3 assignment. (If you did not do that assignment, use the following predictors: age, sex, STAI, pain catastrophizing, mindfulness, and serum cortisol.) Importantly, the model has to account for the clustering of the data in different hospital sites. We have no reason to assume that the effects of the different predictors would be different in the different hospitals, so fit a random intercept model including the random intercept of hospital-ID. Once the model is built, note the model coefficients and the confidence intervals of the coefficients for all fixed effect predictors, and compare them to the ones obtained in the 3 assignment. 
+First, fit a linear mixed model to estimate postoperative pain on datafile A. You should use the same fixed effect predictors as you used in your final model in the 3 assignment. (If you did not do that assignment, use the following predictors: age, sex, STAI, pain catastrophizing, mindfulness, and serum cortisol.) Importantly, the model has to account for the clustering of the data in different hospital sites. We have no reason to assume that the effects of the different predictors would be different in the different hospitals, so fit a random intercept model including the random intercept of hospital-ID. Once the model is built, note the model coefficients and the confidence intervals of the coefficients for all fixed effect predictors, and compare them to the ones obtained in the 3 assignment.
 
 Also, compute the variance explained by the fixed effect predictors using marginal R^2^, and the variance explained by the fixed and random effect terms combined using conditional R^2^. Now use the model coefficients obtained on data file A to predict pain in datafile B.
 
-__IMPORTANT:__ Do not fit the regression models on data file B (don’t re-train your models), just use the regression equation you derived based on datafile A. These regression equations should be applied on the new data (datafile B), to predict pain.
+**IMPORTANT:** Do not fit the regression models on data file B (don’t re-train your models), just use the regression equation you derived based on datafile A. These regression equations should be applied on the new data (datafile B), to predict pain.
 
-Now compute the variance explained by the model on datafile B. You can do this by using the formula: __1 - (RSS / TSS) = R^2__. Compare this R^2^ to the marginal and conditional R^2^ values computed for the model on datafile A. 
+Now compute the variance explained by the model on datafile B. You can do this by using the formula: **1 - (RSS / TSS) = R\^2**. Compare this R^2^ to the marginal and conditional R^2^ values computed for the model on datafile A.
 
 # What to report
 
-Report the model coefficients and the confidence intervals of the coefficients for each fixed effect predictor obtained on data file A in a table. 
+Report the model coefficients and the confidence intervals of the coefficients for each fixed effect predictor obtained on data file A in a table.
 
 Report the variance components for the fixed effects, the random intercept, and the residuals (from the model on data file A). Also report the marginal R^2^ and the conditional R^2^ squared obtained from the model on data file A, and the observed R^2^ of this model for data file B.
 
@@ -58,7 +58,11 @@ Compare the model coefficients and the confidence intervals observed in this ass
 Read the datasets used in this assignment. Pay attention to the extensions of the datafiles.
 
 ```{r}
+getwd()
+setwd("C:/Users/kolum/Documents/elte-ppk-r-course-Fall-2025/data")
 
+a_data <- haven::read_sav("assignment_4_dataset_A.sav")
+b_data <- haven::read_sav("assignment_4_dataset_B.sav")
 ```
 
 ## Exploratory data analysis
@@ -66,7 +70,30 @@ Read the datasets used in this assignment. Pay attention to the extensions of th
 Run an exploratory data analysis (EDA) to investigate the dataset.
 
 ```{r}
+table(a_data$STAI_trait)
+table(a_data$pain)
+table(a_data$pain_cat)
+table(a_data$mindfulness)
+table(a_data$cortisol_serum)
+table(a_data$cortisol_saliva)
 
+table(a_data$age)
+table(a_data$sex) # recode Male to male
+
+
+# Plotting the variables distribution
+
+hist(a_data$pain)
+hist(a_data$STAI_trait)
+hist(a_data$pain_cat)
+hist(a_data$mindfulness)
+hist(a_data$cortisol_serum)
+hist(a_data$cortisol_saliva)
+hist(a_data$age)
+
+boxplot(a_data$cortisol_saliva)
+
+str(a_data)
 ```
 
 ## Correct coding errors
@@ -74,6 +101,147 @@ Run an exploratory data analysis (EDA) to investigate the dataset.
 If you find values in the dataset during the EDA, that are not correct based on the provided descriptions of the variables of the dataset please correct them here.
 
 ```{r}
+a_data$sex <- tolower(a_data$sex)
+```
+
+## Building the model which was used before
+
+```{r}
+model_1 <- lm(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum, data = a_data)
+summary(model_1)
+```
+
+## Taking into account the hospitals with random intercept
+
+```{r}
+library(lme4)
+
+model_mixed <- lmer(pain ~ age + sex + STAI_trait + pain_cat + mindfulness + cortisol_serum + (1 | hospital), data = a_data)
+summary(model_mixed)
+```
+
+## Checking for confidence intervals
+
+```{r}
+confint(model_mixed)
+```
+
+## Compare the 2 models
+
+```{r}
+# Model simple:
+# Coefficients:
+#		                Estimate 		     CI-s (2,5 -  97,5)
+# (Intercept)     1.97396    	-1.23816373     5.186081156
+# age            -0.04367     -0.08837037     0.001022283
+# sexmale         0.37733    	-0.02965998     0.784318685
+# STAI_trait      0.01414    	-0.03901003     0.067284114
+# pain_cat        0.07257    	0.01820124      0.126930228
+# mindfulness    -0.16106    	-0.40421007     0.082083080
+# cortisol_serum  0.47839   	0.23006300      0.726720774
+
+# Model complex with hospitals
+# Fixed effects:
+#                    Estimate 			CI-s (2,5-97,5)
+# (Intercept)     3.502306   	0.84153742      6.20305781	
+# age            -0.054400   	-0.09363796     -0.01620546
+# sexmale         0.297545   	-0.06956659     0.67142442
+# STAI_trait      0.001437   	-0.04472838     0.04774798
+# pain_cat        0.036885   	-0.01885807     0.09219691
+# mindfulness    -0.262441   	-0.45779593     -0.06764763
+# cortisol_serum  0.610010   	0.38893037      0.83190118
+
+# We can see that accounting for hospitals increased and make significant the effect of
+
+# AGE
+# MINDFULNESS
+# CORTISOL_SERUM (already significant, but its increased)
+
+# Had no effect on 
+
+# SEX
+# TRAI_TRAIT
+
+# CUT DOWN THE EFFECT OF:
+# PAIN_CAT (not significant anymore, but it was in the other model)
+```
+
+## Calculating marginal R2 and conditional R2
+
+```{r}
+# install.packages("MuMIn")
+
+r2_values <- MuMIn::r.squaredGLMM(model_mixed)
+view(r2_values)
+
+# Results:
+
+# R2m       R2c
+# 0.3167528 0.4356176
+```
+
+## How the model looks like
+
+```{r}
+# predicted pain = B0 + B1 * age + B2 * sex + ... + B6 * cortisol_serum
+
+# As we saw the model intercepts earlier we can just save it to a new variable
+
+coefs <- fixef(model_mixed)
+coefs
+table(b_data$sex)
+
+# Create the dummy variable expected by the model (this was done by R in the case of previous model)
+b_data$sexmale <- ifelse(b_data$sex == "male", 1, 0)
+names(coefs)
+# Now we use theese coefficients to calculate pain points in the other dataframe called b_data
+
+pred_B <- coefs["(Intercept)"] +
+          coefs["age"] * b_data$age +
+          coefs["sexmale"] * b_data$sexmale +
+          coefs["STAI_trait"] * b_data$STAI_trait +
+          coefs["pain_cat"] * b_data$pain_cat +
+          coefs["mindfulness"] * b_data$mindfulness +
+          coefs["cortisol_serum"] * b_data$cortisol_serum
+
+# We can now continue to calculate the R2 of the b_data dataset, without teaching our model in it
+# We save the actual values first
+
+y_B <- b_data$pain
+RSS <- sum((y_B - pred_B)^2)
+
+# Then we can calculate the total sum of squares by subtracting the mean from the actual data
+TSS <- sum((y_B - mean(y_B))^2)
+
+# And finally calculate the R2 of our model in the new dataset
+R2_B <- 1 - (RSS / TSS)
+R2_B
+
+# This is now 0.34 which is higher explained variance compared to our previous model without taking into account the hospitals
+```
+
+# Final summary
+```{r}
+# Our analysis compared an Ordinary Least Squares (OLS) model with a Linear Mixed-Effects (LME) model to examine predictors of self-reported pain while # accounting for clustering within hospitals. 
+
+# The OLS model included age, sex, trait anxiety, pain catastrophizing, mindfulness, and serum cortisol as predictors, while the LME model used the same fixed effects and added a random intercept for hospital.
+
+# Including hospital as a grouping factor substantially improved model performance. 
+# The simple OLS model explained 33,7 % of variance in pain scores (adjusted R2 = 0.337), whereas the LME model explained more when hospotal effects were considered (R2m = 0.316, R2c = 0.435). 
+
+# In the mixed-effects model, fixed effects accounted for 31.6% of the variance, and fixed plus hospital-level effects accounted for 43.5%. 
+# This indicates that hospital-level differences contributed meaningfully to pain outcomes. The LME model also showed good level of 
+# generalizability, as when we used it for predicting pain in an independent dataset it showed an R2 of 0.34, which can be considered a good result, 
+# knowing the fact that it was not trained on the B dataset.
+
+# Accounting for hospital clustering altered both the size and significance of several predictors compared to the simplier models. 
+# Age and mindfulness were not significant in the OLS model, as their confidence intervals included zero. In the more complex, LME model, they both became statistically significant. Older age was associated with lower pain scores, (Beta = -0.054, 95%, CI [-0.094, -0.016]), and higher mindfulness was linked to reduced pain, (Beta  = -0.262, 95%, CI [-0.458, -0.067]). 
+# These results suggest that hospital-level variation had previously masked these effects.
+
+# In the more complex model, pain catastrophizing showed the opposite behavior. 
+# It was a significant positive predictor in the OLS model, (Beta = 0.073, 95%, CI [0.018, 0.127]), but its effect was reduced and no longer significant in the LME model, (Beta = 0.037, 95%, CI [-0.019, 0.092]). This suggests that in the simple model the effect of it was largely driven by unaccounted differences between hospitals. Serum cortisol remained a strong and significant positive predictor in both models, with a larger effect in the LME model. Sex and trait anxiety were not significant predictors in either analysis.
+
+# Overall, the LME model provides a more accurate and reliable account of the data. By modeling hospital-level variability, it reduces bias in coefficient estimates and clarifies which predictors are truly associated with pain. The final model identifies age, mindfulness, and serum cortisol as robust predictors, while indicating that the apparent effect of pain catastrophizing in the OLS model was largely attributable to hospital-level heterogeneity.
 
 ```
 
